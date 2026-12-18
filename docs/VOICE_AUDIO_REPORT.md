@@ -7,7 +7,11 @@
 - Lectura estricta: envía únicamente `verse.text` al motor TTS (sin pronunciar nombre de libro, capítulo ni número de versículo).
 - Sincronización real mediante `setProgressHandler` para resaltar la palabra pronunciada y `autoScroll` en `ReaderScreen`.
 - Botón **PROBAR VOZ** / **DETENER PRUEBA** en el idioma configurado sin alterar el progreso bíblico.
+- Control de concurrencia mediante `_playbackToken` en `TtsService` para evitar transiciones duplicadas al pausar, detener o cambiar de versículo rápidamente.
 
-## Limitaciones técnicas conocidas
-- `flutter_tts` no provee por sí solo un servicio nativo de notificación multimedia Android (`MediaSession` / `ForegroundService`) cuando el usuario apaga la pantalla; el control `Reproducción en segundo plano` controla si la app pausa o intenta continuar al pasar a `AppLifecycleState.paused`, sujeto a las políticas de ahorro de batería del sistema Android.
+## Evaluación técnica: Foreground Service y MediaSession
+- Se evaluó `audio_service` frente a una implementación nativa en Kotlin (`ForegroundService` + `MediaSession` + `TextToSpeech`):
+  - `audio_service` está orientado a reproductores de flujo continuo (`just_audio` / archivos de audio), no a colas de síntesis `TextToSpeech` por versículo con resaltado de palabra (`setProgressHandler`) provistas por `flutter_tts`.
+  - Mantener `flutter_tts` conserva todas las voces reales del sistema y la sincronización palabra por palabra; una notificación multimedia persistente con pantalla bloqueada requeriría en el futuro un puente nativo Kotlin que envuelva `android.speech.tts.TextToSpeech` dentro de un `ForegroundService` con `MediaSessionCompat`.
+- El control `Reproducción en segundo plano` regula si la app pausa al entrar en `AppLifecycleState.paused`, sujeto a las políticas de ahorro de energía de Android.
 - La disponibilidad de voces offline depende exclusivamente de los paquetes de voz instalados en el dispositivo.
