@@ -242,6 +242,20 @@ String encodeList<T>(List<T> items, Map<String, dynamic> Function(T) toJson) =>
 
 List<T> decodeList<T>(String? raw, T Function(Map<String, dynamic>) fromJson) {
   if (raw == null || raw.isEmpty) return [];
-  final list = jsonDecode(raw) as List<dynamic>;
-  return list.map((e) => fromJson(e as Map<String, dynamic>)).toList();
+  try {
+    final list = jsonDecode(raw) as List<dynamic>;
+    final out = <T>[];
+    for (final e in list) {
+      try {
+        if (e is Map<String, dynamic>) {
+          out.add(fromJson(e));
+        } else if (e is Map) {
+          out.add(fromJson(Map<String, dynamic>.from(e)));
+        }
+      } catch (_) {}
+    }
+    return out;
+  } catch (_) {
+    return [];
+  }
 }
