@@ -1,0 +1,104 @@
+name: santa_biblia_rvr1960
+description: Santa Biblia RVR1960 - Aplicación bíblica offline para Android.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0-28.0.dev
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.3.4
+  flutter_tts: ^4.2.2
+  share_plus: ^10.1.4
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: SerifBible
+      fonts:
+        - asset: assets/fonts/LibreBaskerville-Regular.ttf
+        - asset: assets/fonts/LibreBaskerville-Italic.ttf
+          style: italic
+  assets:
+    - assets/images/
+    - assets/bible_kjv/
+    - assets/bible_pt/
+    - assets/bible_fr/
+    - assets/fonts/LibreBaskerville-OFL.txt
+    - assets/bible/books-index.json
+    - assets/bible/genesis/
+    - assets/bible/exodo/
+    - assets/bible/levitico/
+    - assets/bible/numeros/
+    - assets/bible/deuteronomio/
+    - assets/bible/josue/
+    - assets/bible/jueces/
+    - assets/bible/rut/
+    - assets/bible/1-samuel/
+    - assets/bible/2-samuel/
+    - assets/bible/1-reyes/
+    - assets/bible/2-reyes/
+    - assets/bible/1-cronicas/
+    - assets/bible/2-cronicas/
+    - assets/bible/esdras/
+    - assets/bible/nehemias/
+    - assets/bible/ester/
+    - assets/bible/job/
+    - assets/bible/salmos/
+    - assets/bible/proverbios/
+    - assets/bible/eclesiastes/
+    - assets/bible/cantares/
+    - assets/bible/isaias/
+    - assets/bible/jeremias/
+    - assets/bible/lamentaciones/
+    - assets/bible/ezequiel/
+    - assets/bible/daniel/
+    - assets/bible/oseas/
+    - assets/bible/joel/
+    - assets/bible/amos/
+    - assets/bible/abdias/
+    - assets/bible/jonas/
+    - assets/bible/miqueas/
+    - assets/bible/nahum/
+    - assets/bible/habacuc/
+    - assets/bible/sofonias/
+    - assets/bible/hageo/
+    - assets/bible/zacarias/
+    - assets/bible/malaquias/
+    - assets/bible/mateo/
+    - assets/bible/marcos/
+    - assets/bible/lucas/
+    - assets/bible/juan/
+    - assets/bible/hechos/
+    - assets/bible/romanos/
+    - assets/bible/1-corintios/
+    - assets/bible/2-corintios/
+    - assets/bible/galatas/
+    - assets/bible/efesios/
+    - assets/bible/filipenses/
+    - assets/bible/colosenses/
+    - assets/bible/1-tesalonicenses/
+    - assets/bible/2-tesalonicenses/
+    - assets/bible/1-timoteo/
+    - assets/bible/2-timoteo/
+    - assets/bible/tito/
+    - assets/bible/filemon/
+    - assets/bible/hebreos/
+    - assets/bible/santiago/
+    - assets/bible/1-pedro/
+    - assets/bible/2-pedro/
+    - assets/bible/1-juan/
+    - assets/bible/2-juan/
+    - assets/bible/3-juan/
+    - assets/bible/judas/
+    - assets/bible/apocalipsis/

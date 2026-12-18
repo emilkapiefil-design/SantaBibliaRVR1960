@@ -1,0 +1,843 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f2a4a">
+  <meta name="description" content="Santa Biblia RVR1960 - Lee, escucha y guarda la Palabra de Dios">
+  <title>Santa Biblia RVR1960</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- SVG ICON SPRITE -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <defs>
+      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#f9e7a8"/>
+        <stop offset="45%" style="stop-color:#d4af37"/>
+        <stop offset="100%" style="stop-color:#b8860b"/>
+      </linearGradient>
+      <linearGradient id="blueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" style="stop-color:#2f5f93"/>
+        <stop offset="100%" style="stop-color:#163a63"/>
+      </linearGradient>
+      <filter id="glow">
+        <feGaussianBlur stdDeviation="1.5" result="coloredBlur"/>
+        <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1 1 0 0 0 .2 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.8.2 1 1 0 0 0-.2.6V21a2 2 0 0 1-4 0v-.1a1 1 0 0 0-1.8-.2 1 1 0 0 0-1.8.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2H3a2 2 0 0 1 0-4h.1a1 1 0 0 0 1-.6 1 1 0 0 0-.2-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1 1 0 0 0 1.8-.2 1 1 0 0 0 .2-.6V3a2 2 0 0 1 4 0v.1a1 1 0 0 0 1 1 1 1 0 0 0 1.8-.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1 1 0 0 0 .2 1.8 1 1 0 0 0 .6.2H21a2 2 0 0 1 0 4h-.1a1 1 0 0 0-1 .6z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5 5 0 0 0-7.1 0L12 6.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 20.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z"/></symbol>
+    <symbol id="i-heart-fill" viewBox="0 0 24 24" fill="currentColor"><path d="M20.8 4.6a5 5 0 0 0-7.1 0L12 6.3l-1.7-1.7a5 5 0 0 0-7.1 7.1l1.7 1.7L12 20.5l7.1-7.1 1.7-1.7a5 5 0 0 0 0-7.1z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+    <symbol id="i-plan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 6 12 12 16 14"/><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 8 7 8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+    <symbol id="i-library" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6l4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
+    <symbol id="i-chevron-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="3.2" height="16" rx="0.5"/><rect x="14.8" y="4" width="3.2" height="16" rx="0.5"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="2.2" height="14" rx="0.4"/><polygon points="20,5 9,12 20,19"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24" fill="currentColor"><polygon points="4,5 15,12 4,19"/><rect x="17.8" y="5" width="2.2" height="14" rx="0.4"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></symbol>
+    <symbol id="i-aa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-12 4 12"/><path d="M5.5 15h5"/><path d="M14 20V10h3a3 3 0 0 1 0 6h-3"/><path d="M17 16l3 4"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  </svg>  <!-- APP SHELL -->
+  <div id="app" class="app">
+    <!-- SIDE DRAWER -->
+    <aside id="drawer" class="drawer" aria-hidden="true">
+      <div class="drawer-scrim" id="drawerScrim"></div>
+      <div class="drawer-panel">
+        <div class="drawer-header">
+          <div class="drawer-brand">
+            <div class="drawer-cross" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="url(#goldGrad)"><path d="M11 2h2v5h5v2h-5v13h-2V9H6V7h5z"/></svg>
+            </div>
+            <div>
+              <div class="drawer-title">Santa Biblia</div>
+              <div class="drawer-sub">Reina Valera 1960</div>
+            </div>
+          </div>
+          <button class="icon-btn" id="drawerClose" aria-label="Cerrar menú"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <nav class="drawer-nav">
+          <button class="drawer-link" data-go="home"><svg><use href="#i-home"/></svg><span>Inicio</span></button>
+          <button class="drawer-link" data-go="library"><svg><use href="#i-library"/></svg><span>Biblioteca</span></button>
+          <button class="drawer-link" data-go="oldtestament"><svg><use href="#i-scroll"/></svg><span>Antiguo Testamento</span></button>
+          <button class="drawer-link" data-go="newtestament"><svg><use href="#i-book"/></svg><span>Nuevo Testamento</span></button>
+          <div class="drawer-divider"></div>
+          <button class="drawer-link" data-go="favorites"><svg><use href="#i-heart"/></svg><span>Favoritos</span></button>
+          <button class="drawer-link" data-go="notes"><svg><use href="#i-note"/></svg><span>Notas</span></button>
+          <button class="drawer-link" data-go="plan"><svg><use href="#i-plan"/></svg><span>Plan de Lectura</span></button>
+          <button class="drawer-link" data-go="search"><svg><use href="#i-search"/></svg><span>Buscar Versículos</span></button>
+          <button class="drawer-link" data-go="history"><svg><use href="#i-history"/></svg><span>Historial</span></button>
+          <div class="drawer-divider"></div>
+          <button class="drawer-link" data-go="settings"><svg><use href="#i-settings"/></svg><span>Configuración</span></button>
+        </nav>
+        <div class="drawer-foot">
+          <p class="drawer-verse">"Lámpara es a mis pies tu palabra,<br>y lumbrera a mi camino."</p>
+          <p class="drawer-verse-ref">— Salmos 119:105</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <!-- TOP APP BAR (contextual) -->
+      <header class="topbar" id="topbar">
+        <button class="icon-btn" id="btnMenu" aria-label="Abrir menú"><svg><use href="#i-menu"/></svg></button>
+        <div class="topbar-title-wrap">
+          <div class="topbar-title" id="topbarTitle">Santa Biblia</div>
+          <div class="topbar-sub" id="topbarSub">RVR1960</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnSearchTop" aria-label="Buscar"><svg><use href="#i-search"/></svg></button>
+          <button class="icon-btn" id="btnSettingsTop" aria-label="Configuración"><svg><use href="#i-settings"/></svg></button>
+        </div>
+      </header>
+
+      <!-- VIEWS CONTAINER -->
+      <div class="views" id="views">
+
+        <!-- ==================== HOME ==================== -->
+        <section class="view active" id="view-home">
+          <div class="hero">
+            <div class="hero-sky">
+              <div class="hero-rays"></div>
+              <div class="hero-cloud hero-cloud-1"></div>
+              <div class="hero-cloud hero-cloud-2"></div>
+              <div class="hero-cloud hero-cloud-3"></div>
+              <div class="hero-dove" aria-hidden="true">
+                <svg viewBox="0 0 120 80" width="110" height="74">
+                  <defs>
+                    <linearGradient id="doveG" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="100%" stop-color="#d7e6f7"/>
+                    </linearGradient>
+                  </defs>
+                  <g fill="url(#doveG)" stroke="#c9d9ee" stroke-width="0.8">
+                    <ellipse cx="58" cy="42" rx="20" ry="11"/>
+                    <circle cx="78" cy="34" r="7"/>
+                    <polygon points="84,33 96,35 84,38" fill="#f2c94c" stroke="#d4af37"/>
+                    <circle cx="80" cy="32" r="1.2" fill="#2a3f5f"/>
+                    <path d="M40 40 C20 25, 5 20, 2 28 C10 28, 18 34, 30 42 Z"/>
+                    <path d="M44 48 C28 58, 18 66, 12 74 C26 68, 40 58, 52 50 Z"/>
+                    <path d="M35 46 L24 52 L34 50 Z"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="hero-scene">
+                <div class="hero-cross-glow" aria-hidden="true">
+                  <div class="cross-beam cross-beam-v"></div>
+                  <div class="cross-beam cross-beam-h"></div>
+                  <div class="cross-halo"></div>
+                </div>
+                <div class="hero-bible" aria-hidden="true">
+                  <svg viewBox="0 0 200 140" width="220" height="154">
+                    <defs>
+                      <linearGradient id="bibleCover" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#6d4a2f"/>
+                        <stop offset="100%" stop-color="#3d2618"/>
+                      </linearGradient>
+                      <linearGradient id="pageG" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fbf3dc"/>
+                        <stop offset="100%" stop-color="#e8d8b0"/>
+                      </linearGradient>
+                      <linearGradient id="pageG2" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#f6ecd0"/>
+                        <stop offset="100%" stop-color="#dfcfa5"/>
+                      </linearGradient>
+                    </defs>
+                    <!-- left page block -->
+                    <path d="M100 35 C75 28, 35 30, 15 40 L15 118 C35 108, 75 108, 100 118 Z" fill="url(#pageG)" stroke="#d8c89a"/>
+                    <!-- right page block -->
+                    <path d="M100 35 C125 28, 165 30, 185 40 L185 118 C165 108, 125 108, 100 118 Z" fill="url(#pageG2)" stroke="#d8c89a"/>
+                    <!-- center fold -->
+                    <path d="M100 35 L100 118" stroke="#c9b887" stroke-width="1.5"/>
+                    <!-- page lines left -->
+                    <g stroke="#cdbf9a" stroke-width="0.8">
+                      <line x1="30" y1="55" x2="88" y2="52"/><line x1="30" y1="63" x2="88" y2="60"/>
+                      <line x1="30" y1="71" x2="88" y2="68"/><line x1="30" y1="79" x2="88" y2="76"/>
+                      <line x1="30" y1="87" x2="88" y2="84"/><line x1="30" y1="95" x2="78" y2="92"/>
+                    </g>
+                    <!-- page lines right -->
+                    <g stroke="#cdbf9a" stroke-width="0.8">
+                      <line x1="112" y1="52" x2="170" y2="55"/><line x1="112" y1="60" x2="170" y2="63"/>
+                      <line x1="112" y1="68" x2="170" y2="71"/><line x1="112" y1="76" x2="170" y2="79"/>
+                      <line x1="112" y1="84" x2="170" y2="87"/><line x1="112" y1="92" x2="160" y2="95"/>
+                    </g>
+                    <!-- cover base -->
+                    <path d="M12 118 C35 108, 75 108, 100 120 C125 108, 165 108, 188 118 L188 128 C165 118, 125 118, 100 130 C75 118, 35 118, 12 128 Z" fill="url(#bibleCover)" stroke="#8a653f"/>
+                    <path d="M100 118 L100 130" stroke="#caa86a" stroke-width="1"/>
+                    <!-- bookmark -->
+                    <path d="M100 35 L100 95 L106 88 L112 95 L112 35" fill="#b63a3a" stroke="#8f2424"/>
+                    <!-- golden cross on cover hint -->
+                    <path d="M98 121 h4 v3 h3 v3 h-3 v6 h-4 v-6 h-3 v-3 h3 z" fill="#d4af37" opacity="0.9"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="hero-brand">
+                <p class="hero-kicker">LA PALABRA DE DIOS</p>
+                <h1 class="hero-title"><span class="hero-title-top">SANTA BIBLIA</span></h1>
+                <div class="hero-version-badge"><span>RVR1960</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-body">
+            <!-- Verse of the day -->
+            <button class="votd-card" id="votdCard" aria-label="Abrir versículo del día">
+              <div class="votd-ornament votd-ornament-tl" aria-hidden="true"></div>
+              <div class="votd-ornament votd-ornament-br" aria-hidden="true"></div>
+              <div class="votd-header">
+                <span class="votd-icon" aria-hidden="true"><svg><use href="#i-calendar"/></svg></span>
+                <span class="votd-label">Versículo del Día</span>
+                <span class="votd-line" aria-hidden="true"></span>
+              </div>
+              <p class="votd-text" id="votdText">Cargando versículo...</p>
+              <p class="votd-ref" id="votdRef">—</p>
+            </button>
+
+            <!-- Continue reading -->
+            <div class="continue-card" id="continueCard">
+              <div class="continue-left">
+                <div class="continue-icon" aria-hidden="true"><svg><use href="#i-book-open"/></svg></div>
+                <div class="continue-info">
+                  <p class="continue-label">CONTINUAR LEYENDO</p>
+                  <p class="continue-ref" id="continueRef">Génesis 1:1</p>
+                  <p class="continue-snippet" id="continueSnippet">En el principio creó Dios los cielos y la tierra.</p>
+                </div>
+              </div>
+              <button class="continue-btn" id="continueBtn" aria-label="Continuar leyendo">
+                <svg><use href="#i-arrow-right"/></svg>
+              </button>
+            </div>
+
+            <!-- Quick access -->
+            <div class="section-heading">
+              <span class="section-heading-line"></span>
+              <span class="section-heading-text">Accesos Rápidos</span>
+              <span class="section-heading-line"></span>
+            </div>
+
+            <div class="quick-grid">
+              <button class="quick-card" data-go="oldtestament">
+                <div class="quick-icon"><svg><use href="#i-scroll"/></svg></div>
+                <span class="quick-label">Antiguo<br>Testamento</span>
+              </button>
+              <button class="quick-card" data-go="newtestament">
+                <div class="quick-icon"><svg><use href="#i-book"/></svg></div>
+                <span class="quick-label">Nuevo<br>Testamento</span>
+              </button>
+              <button class="quick-card" data-go="favorites">
+                <div class="quick-icon"><svg><use href="#i-heart"/></svg></div>
+                <span class="quick-label">Favoritos</span>
+              </button>
+              <button class="quick-card" data-go="notes">
+                <div class="quick-icon"><svg><use href="#i-note"/></svg></div>
+                <span class="quick-label">Notas</span>
+              </button>
+              <button class="quick-card" data-go="plan">
+                <div class="quick-icon"><svg><use href="#i-plan"/></svg></div>
+                <span class="quick-label">Plan de<br>Lectura</span>
+              </button>
+              <button class="quick-card" data-go="search">
+                <div class="quick-icon"><svg><use href="#i-search"/></svg></div>
+                <span class="quick-label">Buscar<br>Versículos</span>
+              </button>
+              <button class="quick-card" data-go="history">
+                <div class="quick-icon"><svg><use href="#i-history"/></svg></div>
+                <span class="quick-label">Historial</span>
+              </button>
+              <button class="quick-card" id="quickDarkToggle">
+                <div class="quick-icon"><svg id="quickDarkIcon"><use href="#i-moon"/></svg></div>
+                <span class="quick-label">Modo<br>Oscuro</span>
+              </button>
+            </div>
+
+            <div class="home-footer-verse">
+              <p>"Tu palabra es verdad."</p>
+              <span>Juan 17:17</span>
+            </div>
+          </div>
+        </section>
+        <!-- ==================== READER ==================== -->
+        <section class="view" id="view-reader">
+          <div class="reader-top">
+            <div class="reader-top-bar">
+              <button class="icon-btn" id="readerBack" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+              <button class="reader-book-btn" id="readerBookBtn" aria-label="Seleccionar libro">
+                <span class="reader-book-name" id="readerBookName">Génesis</span>
+                <span class="reader-book-chapter" id="readerBookChapter">Capítulo 1</span>
+              </button>
+              <div class="reader-top-actions">
+                <button class="icon-btn" id="readerHistoryBtn" aria-label="Historial"><svg><use href="#i-history"/></svg></button>
+                <button class="icon-btn" id="readerLibraryBtn" aria-label="Biblioteca"><svg><use href="#i-library"/></svg></button>
+                <button class="icon-btn" id="readerSearchBtn" aria-label="Buscar"><svg><use href="#i-search"/></svg></button>
+              </div>
+            </div>
+            <div class="chapter-strip-wrap">
+              <button class="chapter-nav-arrow" id="chapterPrev" aria-label="Capítulo anterior"><svg><use href="#i-back"/></svg></button>
+              <div class="chapter-strip" id="chapterStrip" aria-label="Capítulos">
+                <!-- chapter pills injected -->
+              </div>
+              <button class="chapter-nav-arrow" id="chapterNext" aria-label="Capítulo siguiente"><svg><use href="#i-chevron-r"/></svg></button>
+            </div>
+          </div>
+
+          <div class="reader-parchment" id="readerParchment">
+            <div class="reader-parchment-inner">
+              <div class="reader-chapter-heading">
+                <div class="reader-chapter-ornament"><span></span><i class="ornament-diamond"></i><span></span></div>
+                <p class="reader-chapter-kicker" id="readerKicker">EL PRIMER LIBRO DE MOISÉS</p>
+                <h2 class="reader-chapter-title" id="readerChapterTitle">Génesis 1</h2>
+                <div class="reader-chapter-ornament"><span></span><i class="ornament-diamond"></i><span></span></div>
+              </div>
+              <div class="verses-container" id="versesContainer">
+                <!-- verses injected -->
+              </div>
+              <div class="chapter-end-nav">
+                <button class="chapter-end-btn" id="prevChapterBottom"><svg><use href="#i-back"/></svg><span>Capítulo anterior</span></button>
+                <button class="chapter-end-btn chapter-end-btn-primary" id="nextChapterBottom"><span>Siguiente capítulo</span><svg><use href="#i-chevron-r"/></svg></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- reading toolbar -->
+          <div class="reader-toolbar">
+            <button class="reader-tool-btn" id="toolChapters" aria-label="Capítulos" title="Capítulos"><svg><use href="#i-list"/></svg></button>
+            <button class="reader-tool-btn" id="toolFont" aria-label="Tamaño de letra" title="Tamaño de letra"><svg><use href="#i-aa"/></svg></button>
+            <button class="reader-tool-btn" id="toolAudioToggle" aria-label="Mostrar audio" title="Audio"><svg><use href="#i-headphones"/></svg></button>
+            <button class="reader-tool-btn" id="toolFullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg><use href="#i-maximize"/></svg></button>
+          </div>
+
+          <!-- reading status -->
+          <div class="reading-status">
+            <div class="reading-status-left">
+              <span class="reading-status-label">LEYENDO:</span>
+              <span class="reading-status-ref" id="readingStatusRef">Génesis 1:1</span>
+            </div>
+            <div class="reading-status-actions">
+              <button class="status-link" id="statusGoLibrary"><svg><use href="#i-book-open"/></svg><span>Biblia</span></button>
+              <button class="status-link" id="statusGoSettings"><svg><use href="#i-settings"/></svg><span>Ajustes</span></button>
+            </div>
+          </div>
+
+          <!-- audio bar -->
+          <div class="audio-bar" id="audioBar">
+            <div class="audio-bar-inner">
+              <button class="audio-label-btn" id="audioLabelBtn">
+                <svg><use href="#i-headphones"/></svg>
+                <span>Audio</span>
+              </button>
+              <div class="audio-controls">
+                <button class="audio-btn" id="audioPrev" aria-label="Versículo anterior"><svg><use href="#i-prev"/></svg></button>
+                <button class="audio-btn audio-btn-play" id="audioPlay" aria-label="Reproducir"><svg id="audioPlayIcon"><use href="#i-play"/></svg></button>
+                <button class="audio-btn" id="audioNext" aria-label="Versículo siguiente"><svg><use href="#i-next"/></svg></button>
+              </div>
+              <div class="audio-volume">
+                <svg class="audio-vol-icon"><use href="#i-volume"/></svg>
+                <input type="range" id="audioVolume" min="0" max="100" value="90" class="volume-slider" aria-label="Volumen">
+              </div>
+            </div>
+            <div class="audio-now" id="audioNow">Listo para leer en voz alta</div>
+          </div>
+        </section>
+        <!-- ==================== LIBRARY ==================== -->
+        <section class="view" id="view-library">
+          <div class="page-header">
+            <button class="icon-btn" data-back="home" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker">SANTA BIBLIA RVR1960</p>
+              <h2 class="page-title">Biblioteca</h2>
+            </div>
+            <div class="page-header-spacer"></div>
+          </div>
+          <div class="page-body">
+            <div class="search-bar">
+              <svg class="search-bar-icon"><use href="#i-search"/></svg>
+              <input type="text" id="librarySearch" class="search-input" placeholder="Buscar libro..." autocomplete="off">
+            </div>
+            <div class="library-testament-block">
+              <div class="testament-banner" data-go="oldtestament">
+                <div class="testament-banner-icon"><svg><use href="#i-scroll"/></svg></div>
+                <div class="testament-banner-text">
+                  <h3>Antiguo Testamento</h3>
+                  <p>39 libros · La historia de la creación y la alianza</p>
+                </div>
+                <svg class="testament-banner-arrow"><use href="#i-chevron-r"/></svg>
+              </div>
+              <div class="books-grid" id="libraryOldGrid"></div>
+            </div>
+            <div class="library-testament-block">
+              <div class="testament-banner" data-go="newtestament">
+                <div class="testament-banner-icon"><svg><use href="#i-book"/></svg></div>
+                <div class="testament-banner-text">
+                  <h3>Nuevo Testamento</h3>
+                  <p>27 libros · La vida de Cristo y la iglesia</p>
+                </div>
+                <svg class="testament-banner-arrow"><use href="#i-chevron-r"/></svg>
+              </div>
+              <div class="books-grid" id="libraryNewGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== OLD TESTAMENT ==================== -->
+        <section class="view" id="view-oldtestament">
+          <div class="page-header">
+            <button class="icon-btn" data-back="home" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker">39 LIBROS</p>
+              <h2 class="page-title">Antiguo Testamento</h2>
+            </div>
+            <div class="page-header-spacer"></div>
+          </div>
+          <div class="page-body">
+            <p class="testament-intro">La revelación de Dios, la creación, la ley y las promesas que prepararon el camino del Salvador.</p>
+            <div class="search-bar">
+              <svg class="search-bar-icon"><use href="#i-search"/></svg>
+              <input type="text" id="oldSearch" class="search-input" placeholder="Buscar en el Antiguo Testamento..." autocomplete="off">
+            </div>
+            <div class="book-list" id="oldBookList"></div>
+          </div>
+        </section>
+
+        <!-- ==================== NEW TESTAMENT ==================== -->
+        <section class="view" id="view-newtestament">
+          <div class="page-header">
+            <button class="icon-btn" data-back="home" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker">27 LIBROS</p>
+              <h2 class="page-title">Nuevo Testamento</h2>
+            </div>
+            <div class="page-header-spacer"></div>
+          </div>
+          <div class="page-body">
+            <p class="testament-intro">El cumplimiento de la promesa: la vida de Jesús, el Evangelio y la esperanza de la iglesia.</p>
+            <div class="search-bar">
+              <svg class="search-bar-icon"><use href="#i-search"/></svg>
+              <input type="text" id="newSearch" class="search-input" placeholder="Buscar en el Nuevo Testamento..." autocomplete="off">
+            </div>
+            <div class="book-list" id="newBookList"></div>
+          </div>
+        </section>
+
+        <!-- ==================== BOOK CHAPTERS ==================== -->
+        <section class="view" id="view-book">
+          <div class="page-header">
+            <button class="icon-btn" id="bookBackBtn" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker" id="bookKicker">ANTIGUO TESTAMENTO</p>
+              <h2 class="page-title" id="bookTitle">Génesis</h2>
+            </div>
+            <div class="page-header-spacer"></div>
+          </div>
+          <div class="page-body">
+            <div class="book-hero-card">
+              <div class="book-hero-icon"><svg><use href="#i-book-open"/></svg></div>
+              <div class="book-hero-meta">
+                <p class="book-hero-name" id="bookHeroName">Génesis</p>
+                <p class="book-hero-sub" id="bookHeroSub">50 capítulos</p>
+              </div>
+              <button class="btn-gold-sm" id="bookReadFirst">Leer capítulo 1</button>
+            </div>
+            <div class="section-heading">
+              <span class="section-heading-line"></span>
+              <span class="section-heading-text">Capítulos</span>
+              <span class="section-heading-line"></span>
+            </div>
+            <div class="chapters-grid" id="chaptersGrid"></div>
+          </div>
+        </section>
+        <!-- ==================== FAVORITES ==================== -->
+        <section class="view" id="view-favorites">
+          <div class="page-header">
+            <button class="icon-btn" data-back="home" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker">TU TESORO ESPIRITUAL</p>
+              <h2 class="page-title">Favoritos</h2>
+            </div>
+            <div class="page-header-spacer"></div>
+          </div>
+          <div class="page-body">
+            <div class="search-bar">
+              <svg class="search-bar-icon"><use href="#i-search"/></svg>
+              <input type="text" id="favoritesSearch" class="search-input" placeholder="Buscar en favoritos..." autocomplete="off">
+            </div>
+            <div class="favorites-actions">
+              <span class="count-badge" id="favoritesCount">0 versículos</span>
+              <button class="btn-ghost-danger" id="clearFavoritesBtn">Limpiar todo</button>
+            </div>
+            <div class="cards-list" id="favoritesList"></div>
+            <div class="empty-state" id="favoritesEmpty">
+              <div class="empty-icon"><svg><use href="#i-heart"/></svg></div>
+              <h3>No tienes favoritos aún</h3>
+              <p>Marca versículos durante la lectura para guardarlos aquí.</p>
+              <button class="btn-gold" data-go="library">Explorar la Biblia</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== NOTES ==================== -->
+        <section class="view" id="view-notes">
+          <div class="page-header">
+            <button class="icon-btn" data-back="home" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker">REFLEXIONES PERSONALES</p>
+              <h2 class="page-title">Notas</h2>
+            </div>
+            <button class="icon-btn icon-btn-gold" id="btnNewNote" aria-label="Nueva nota"><svg><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="page-body">
+            <div class="search-bar">
+              <svg class="search-bar-icon"><use href="#i-search"/></svg>
+              <input type="text" id="notesSearch" class="search-input" placeholder="Buscar notas..." autocomplete="off">
+            </div>
+            <div class="cards-list" id="notesList"></div>
+            <div class="empty-state" id="notesEmpty">
+              <div class="empty-icon"><svg><use href="#i-note"/></svg></div>
+              <h3>No hay notas todavía</h3>
+              <p>Escribe reflexiones personales y vincúlalas a un versículo.</p>
+              <button class="btn-gold" id="btnNewNoteEmpty">Crear una nota</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PLAN ==================== -->
+        <section class="view" id="view-plan">
+          <div class="page-header">
+            <button class="icon-btn" data-back="home" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker">CONSTANCIA EN LA PALABRA</p>
+              <h2 class="page-title">Plan de Lectura</h2>
+            </div>
+            <div class="page-header-spacer"></div>
+          </div>
+          <div class="page-body">
+            <div class="plan-hero">
+              <div class="plan-progress-ring">
+                <svg viewBox="0 0 120 120" width="140" height="140">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10"/>
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="url(#goldGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" id="planRing" transform="rotate(-90 60 60)"/>
+                </svg>
+                <div class="plan-ring-inner">
+                  <span class="plan-percent" id="planPercent">0%</span>
+                  <span class="plan-percent-label">completado</span>
+                </div>
+              </div>
+              <div class="plan-hero-info">
+                <h3>Tu progreso bíblico</h3>
+                <p class="plan-hero-stat"><strong id="planChaptersRead">0</strong> de <strong id="planChaptersTotal">1189</strong> capítulos leídos</p>
+                <p class="plan-hero-stat-sub" id="planRemaining">1189 capítulos por descubrir</p>
+                <div class="plan-today" id="planToday">
+                  <span class="plan-today-label">Sugerencia de hoy:</span>
+                  <button class="plan-today-link" id="planTodayLink">Génesis 1</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="plan-calendar-card">
+              <div class="plan-calendar-header">
+                <button class="icon-btn icon-btn-sm" id="planPrevMonth" aria-label="Mes anterior"><svg><use href="#i-back"/></svg></button>
+                <h3 id="planMonthLabel">Mes</h3>
+                <button class="icon-btn icon-btn-sm" id="planNextMonth" aria-label="Mes siguiente"><svg><use href="#i-chevron-r"/></svg></button>
+              </div>
+              <div class="plan-weekdays">
+                <span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span>
+              </div>
+              <div class="plan-calendar-grid" id="planCalendarGrid"></div>
+              <p class="plan-calendar-note">Los días marcados indican que leíste al menos un capítulo.</p>
+            </div>
+
+            <div class="section-heading">
+              <span class="section-heading-line"></span>
+              <span class="section-heading-text">Libros y progreso</span>
+              <span class="section-heading-line"></span>
+            </div>
+            <div class="plan-books-list" id="planBooksList"></div>
+          </div>
+        </section>
+        <!-- ==================== SEARCH ==================== -->
+        <section class="view" id="view-search">
+          <div class="page-header">
+            <button class="icon-btn" data-back="home" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker">EXPLORA LA ESCRITURA</p>
+              <h2 class="page-title">Buscar Versículos</h2>
+            </div>
+            <div class="page-header-spacer"></div>
+          </div>
+          <div class="page-body">
+            <div class="search-bar search-bar-lg">
+              <svg class="search-bar-icon"><use href="#i-search"/></svg>
+              <input type="text" id="globalSearchInput" class="search-input" placeholder="Buscar por palabra, frase o referencia (ej. Juan 3:16)..." autocomplete="off">
+              <button class="search-clear" id="globalSearchClear" aria-label="Limpiar"><svg><use href="#i-x"/></svg></button>
+            </div>
+            <div class="search-filters">
+              <label class="filter-pill"><input type="radio" name="searchScope" value="all" checked><span>Toda la Biblia</span></label>
+              <label class="filter-pill"><input type="radio" name="searchScope" value="old"><span>Antiguo T.</span></label>
+              <label class="filter-pill"><input type="radio" name="searchScope" value="new"><span>Nuevo T.</span></label>
+            </div>
+            <div class="search-status" id="searchStatus">Escribe una palabra, frase o referencia bíblica.</div>
+            <div class="cards-list" id="searchResults"></div>
+          </div>
+        </section>
+
+        <!-- ==================== HISTORY ==================== -->
+        <section class="view" id="view-history">
+          <div class="page-header">
+            <button class="icon-btn" data-back="home" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker">TU CAMINO DE LECTURA</p>
+              <h2 class="page-title">Historial</h2>
+            </div>
+            <div class="page-header-spacer"></div>
+          </div>
+          <div class="page-body">
+            <div class="favorites-actions">
+              <span class="count-badge" id="historyCount">0 lecturas</span>
+              <button class="btn-ghost-danger" id="clearHistoryBtn">Borrar historial</button>
+            </div>
+            <div class="cards-list" id="historyList"></div>
+            <div class="empty-state" id="historyEmpty">
+              <div class="empty-icon"><svg><use href="#i-history"/></svg></div>
+              <h3>Aún no hay historial</h3>
+              <p>Los capítulos y versículos que visites aparecerán aquí.</p>
+              <button class="btn-gold" data-go="library">Comenzar a leer</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SETTINGS ==================== -->
+        <section class="view" id="view-settings">
+          <div class="page-header">
+            <button class="icon-btn" data-back="home" aria-label="Volver"><svg><use href="#i-back"/></svg></button>
+            <div class="page-header-center">
+              <p class="page-kicker">PERSONALIZA TU EXPERIENCIA</p>
+              <h2 class="page-title">Configuración</h2>
+            </div>
+            <div class="page-header-spacer"></div>
+          </div>
+          <div class="page-body settings-body">
+            <div class="settings-group">
+              <h3 class="settings-group-title">Apariencia</h3>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <span class="setting-label">Modo oscuro</span>
+                  <span class="setting-desc">Descansa la vista con tonos nocturnos</span>
+                </div>
+                <button class="toggle" id="settingDarkToggle" role="switch" aria-checked="false" aria-label="Modo oscuro"><span class="toggle-knob"></span></button>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3 class="settings-group-title">Lectura</h3>
+              <div class="setting-row setting-row-col">
+                <div class="setting-info">
+                  <span class="setting-label">Tamaño de letra</span>
+                  <span class="setting-desc">Ajusta el tamaño del texto bíblico</span>
+                </div>
+                <div class="font-size-control">
+                  <button class="font-size-btn" id="fontDec" aria-label="Reducir tamaño">A−</button>
+                  <div class="font-size-track"><div class="font-size-fill" id="fontSizeFill"></div></div>
+                  <button class="font-size-btn font-size-btn-lg" id="fontInc" aria-label="Aumentar tamaño">A+</button>
+                  <span class="font-size-value" id="fontSizeValue">20px</span>
+                </div>
+              </div>
+              <div class="setting-row setting-row-col">
+                <div class="setting-info">
+                  <span class="setting-label">Tipo de letra</span>
+                  <span class="setting-desc">Elige la tipografía para la lectura</span>
+                </div>
+                <div class="font-choice-row">
+                  <label class="font-choice"><input type="radio" name="fontFamily" value="serif" checked><span class="font-choice-preview font-serif">Aa</span><span class="font-choice-name">Clásica</span></label>
+                  <label class="font-choice"><input type="radio" name="fontFamily" value="sans"><span class="font-choice-preview font-sans">Aa</span><span class="font-choice-name">Moderna</span></label>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3 class="settings-group-title">Audio</h3>
+              <div class="setting-row setting-row-col">
+                <div class="setting-info">
+                  <span class="setting-label">Velocidad de lectura</span>
+                  <span class="setting-desc">Controla la velocidad de la voz</span>
+                </div>
+                <div class="range-row">
+                  <span class="range-label">Lenta</span>
+                  <input type="range" id="settingRate" min="0.6" max="1.4" step="0.1" value="0.95" class="volume-slider range-wide">
+                  <span class="range-label">Rápida</span>
+                  <span class="range-value" id="rateValue">0.95x</span>
+                </div>
+              </div>
+              <div class="setting-row setting-row-col">
+                <div class="setting-info">
+                  <span class="setting-label">Volumen de voz</span>
+                  <span class="setting-desc">Ajusta el volumen de la reproducción</span>
+                </div>
+                <div class="range-row">
+                  <svg class="range-icon"><use href="#i-volume"/></svg>
+                  <input type="range" id="settingVolume" min="0" max="100" step="5" value="90" class="volume-slider range-wide">
+                  <span class="range-value" id="settingVolumeValue">90%</span>
+                </div>
+              </div>
+              <div class="setting-row setting-row-col">
+                <div class="setting-info">
+                  <span class="setting-label">Voz</span>
+                  <span class="setting-desc">Selecciona la voz disponible en tu dispositivo</span>
+                </div>
+                <select id="voiceSelect" class="select-input">
+                  <option value="">Voz predeterminada del sistema</option>
+                </select>
+                <p class="setting-hint" id="voiceHint">Las voces dependen de tu navegador y sistema.</p>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <h3 class="settings-group-title">Información</h3>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <span class="setting-label">Versión bíblica</span>
+                  <span class="setting-desc">Reina-Valera 1960 (RVR1960)</span>
+                </div>
+                <span class="setting-badge">RVR1960</span>
+              </div>
+              <div class="setting-row">
+                <div class="setting-info">
+                  <span class="setting-label">Aplicación</span>
+                  <span class="setting-desc">Santa Biblia RVR1960 · Uso personal y devocional</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-group settings-group-danger">
+              <h3 class="settings-group-title">Datos</h3>
+              <p class="setting-desc" style="margin-bottom:12px;">Esto borrará favoritos, notas, historial y preferencias guardadas en este dispositivo.</p>
+              <button class="btn-danger-outline" id="btnResetData">Restablecer datos locales</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+      <!-- BOTTOM NAV -->
+      <nav class="bottom-nav" id="bottomNav" aria-label="Navegación principal">
+        <div class="bottom-nav-curve" aria-hidden="true"></div>
+        <button class="nav-item active" data-go="home" data-nav="home">
+          <svg class="nav-icon"><use href="#i-home"/></svg>
+          <span class="nav-label">Inicio</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-go="library" data-nav="library">
+          <svg class="nav-icon"><use href="#i-library"/></svg>
+          <span class="nav-label">Biblioteca</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-go="favorites" data-nav="favorites">
+          <svg class="nav-icon"><use href="#i-heart"/></svg>
+          <span class="nav-label">Favoritos</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" id="navShareBtn" data-nav="share">
+          <svg class="nav-icon"><use href="#i-share"/></svg>
+          <span class="nav-label">Compartir</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-go="settings" data-nav="more">
+          <svg class="nav-icon"><use href="#i-more"/></svg>
+          <span class="nav-label">Más</span>
+        </button>
+      </nav>
+    </main>
+  </div>
+
+  <!-- VERSE ACTION SHEET -->
+  <div class="modal-overlay" id="verseModal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">Versículo seleccionado</p>
+          <h3 class="modal-title" id="verseModalRef">Referencia</h3>
+        </div>
+        <button class="icon-btn icon-btn-sm" id="verseModalClose" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <p class="modal-verse-text" id="verseModalText"></p>
+      <div class="modal-actions">
+        <button class="modal-action" id="verseActionFav"><svg><use href="#i-heart"/></svg><span>Favorito</span></button>
+        <button class="modal-action" id="verseActionNote"><svg><use href="#i-note"/></svg><span>Nota</span></button>
+        <button class="modal-action" id="verseActionCopy"><svg><use href="#i-copy"/></svg><span>Copiar</span></button>
+        <button class="modal-action" id="verseActionShare"><svg><use href="#i-share"/></svg><span>Compartir</span></button>
+        <button class="modal-action" id="verseActionListen"><svg><use href="#i-headphones"/></svg><span>Escuchar</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTE MODAL -->
+  <div class="modal-overlay" id="noteModal">
+    <div class="modal-sheet modal-sheet-form">
+      <div class="modal-handle"></div>
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">Reflexión personal</p>
+          <h3 class="modal-title" id="noteModalTitle">Nueva nota</h3>
+        </div>
+        <button class="icon-btn icon-btn-sm" id="noteModalClose" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+      </div>
+      <p class="modal-ref-badge" id="noteModalRef"></p>
+      <label class="field-label" for="noteTitleInput">Título</label>
+      <input type="text" id="noteTitleInput" class="field-input" placeholder="Título de tu nota..." maxlength="80">
+      <label class="field-label" for="noteBodyInput">Nota</label>
+      <textarea id="noteBodyInput" class="field-input field-textarea" placeholder="Escribe aquí tu reflexión..." rows="6"></textarea>
+      <div class="modal-form-actions">
+        <button class="btn-ghost" id="noteCancelBtn">Cancelar</button>
+        <button class="btn-gold" id="noteSaveBtn">Guardar nota</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC CONFIRM MODAL -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal-sheet modal-sheet-sm">
+      <div class="modal-handle"></div>
+      <div class="modal-head">
+        <h3 class="modal-title" id="confirmTitle">Confirmar</h3>
+      </div>
+      <p class="confirm-msg" id="confirmMsg"></p>
+      <div class="modal-form-actions">
+        <button class="btn-ghost" id="confirmCancel">Cancelar</button>
+        <button class="btn-danger" id="confirmOk">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
