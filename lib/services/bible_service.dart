@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 import 'package:flutter/services.dart';
 import '../models/bible_models.dart';
 import 'app_state.dart';
@@ -36,7 +37,7 @@ class BibleService {
     if (cached != null) return cached;
     final assetPath = _singleFileAssets[versionId]!;
     final raw = await rootBundle.loadString(assetPath);
-    final decoded = jsonDecode(raw) as List<dynamic>;
+    final decoded = await Isolate.run(() => jsonDecode(raw) as List<dynamic>);
     _rawCache[versionId] = decoded;
     return decoded;
   }

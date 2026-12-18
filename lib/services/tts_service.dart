@@ -16,6 +16,7 @@ class TtsService extends ChangeNotifier {
   bool _speaking = false;
   bool _paused = false;
   bool _testing = false;
+  int _playbackToken = 0;
 
   String? _currentWord;
   int _wordStart = 0;
@@ -273,12 +274,13 @@ class TtsService extends ChangeNotifier {
   }
 
   Future<void> _advanceQueue() async {
+    final token = _playbackToken;
     final s = AppState.instance;
     if (_queueIndex < _queue.length - 1) {
       if (s.pauseBetweenVersesMs > 0) {
         await Future.delayed(Duration(milliseconds: s.pauseBetweenVersesMs));
       }
-      if (!_speaking || _paused) return;
+      if (!_speaking || _paused || token != _playbackToken) return;
       _queueIndex++;
       await _speakCurrentQueueItem();
       return;
@@ -319,7 +321,7 @@ class TtsService extends ChangeNotifier {
     if (s.pauseBetweenChaptersMs > 0) {
       await Future.delayed(Duration(milliseconds: s.pauseBetweenChaptersMs));
     }
-    if (!_speaking || _paused) return;
+    if (!_speaking || _paused || token != _playbackToken) return;
 
     final data = await BibleService.instance.loadChapter(nextFolder, nextChapter);
     _bookFolder = nextFolder;
@@ -333,6 +335,7 @@ class TtsService extends ChangeNotifier {
 
   Future<void> pause() async {
     if (!_speaking) return;
+    _playbackToken++;
     _paused = true;
     _speaking = false;
     await _tts.stop();
@@ -341,11 +344,13 @@ class TtsService extends ChangeNotifier {
 
   Future<void> resume() async {
     if (!_paused || _queue.isEmpty) return;
+    _playbackToken++;
     _paused = false;
     await _speakCurrentQueueItem();
   }
 
   Future<void> stop() async {
+    _playbackToken++;
     _speaking = false;
     _paused = false;
     _testing = false;
@@ -356,6 +361,7 @@ class TtsService extends ChangeNotifier {
 
   Future<void> nextVerse() async {
     if (_queueIndex < _queue.length - 1) {
+      _playbackToken++;
       await _tts.stop();
       _queueIndex++;
       await _speakCurrentQueueItem();
@@ -364,6 +370,7 @@ class TtsService extends ChangeNotifier {
 
   Future<void> prevVerse() async {
     if (_queueIndex > 0) {
+      _playbackToken++;
       await _tts.stop();
       _queueIndex--;
       await _speakCurrentQueueItem();

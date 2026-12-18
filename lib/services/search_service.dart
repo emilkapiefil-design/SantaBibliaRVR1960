@@ -1,3 +1,4 @@
+import 'dart:isolate';
 import '../models/bible_models.dart';
 import 'app_state.dart';
 import 'bible_service.dart';
@@ -49,20 +50,27 @@ class SearchService {
     _indexing = true;
     try {
       final books = await BibleService.instance.loadBooks();
-      _index.clear();
+      final rawItems = <(BookInfo, int, int, String)>[];
       for (final b in books) {
         for (int ch = 1; ch <= b.chapters; ch++) {
           final data = await BibleService.instance.loadChapter(b.folder, ch);
           for (final v in data.verses) {
-            _index.add(SearchResultItem(
-              book: b,
-              chapter: ch,
-              verse: v.number,
-              text: v.text,
-              normalizedText: normalize(v.text),
-            ));
+            rawItems.add((b, ch, v.number, v.text));
           }
         }
+      }
+      final texts = rawItems.map((e) => e.$4).toList(growable: false);
+      final normalized = await Isolate.run(() => texts.map(normalize).toList(growable: false));
+      _index.clear();
+      for (int i = 0; i < rawItems.length; i++) {
+        final item = rawItems[i];
+        _index.add(SearchResultItem(
+          book: item.$1,
+          chapter: item.$2,
+          verse: item.$3,
+          text: item.$4,
+          normalizedText: normalized[i],
+        ));
       }
       _indexedVersion = ver;
     } finally {
