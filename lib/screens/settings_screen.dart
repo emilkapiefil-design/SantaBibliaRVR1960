@@ -95,9 +95,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           OutlinedButton.icon(
             onPressed: () async {
               await NotificationService.instance.showTestNow();
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('test_notif_sent'))));
-              }
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('test_notif_sent'))));
             },
             icon: const Icon(Icons.notifications_active_outlined),
             label: Text(AppStrings.t('test_notif_now')),
