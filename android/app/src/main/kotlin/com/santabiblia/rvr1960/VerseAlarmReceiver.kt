@@ -18,43 +18,17 @@ class VerseAlarmReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION_VERSE_ALARM = "com.santabiblia.rvr1960.ACTION_VERSE_ALARM"
         const val EXTRA_SLOT = "slot"
+        const val EXTRA_FOLDER = "verse_folder"
+        const val EXTRA_CHAPTER = "verse_chapter"
+        const val EXTRA_VERSE = "verse_number"
         const val CHANNEL_ID = "daily_verses"
         const val CHANNEL_NAME = "Versículos Diarios"
 
-        private data class VerseRef(val folder: String, val chapter: Int, val verse: Int)
-
-        private val VERSE_POOL = listOf(
-            VerseRef("jeremias", 29, 11),
-            VerseRef("juan", 3, 16),
-            VerseRef("salmos", 23, 1),
-            VerseRef("filipenses", 4, 13),
-            VerseRef("romanos", 8, 28),
-            VerseRef("isaias", 41, 10),
-            VerseRef("proverbios", 3, 5),
-            VerseRef("salmos", 119, 105),
-            VerseRef("mateo", 11, 28),
-            VerseRef("josue", 1, 9),
-            VerseRef("salmos", 46, 1),
-            VerseRef("romanos", 12, 2),
-            VerseRef("isaias", 40, 31),
-            VerseRef("hebreos", 11, 1),
-            VerseRef("1-corintios", 13, 4),
-            VerseRef("salmos", 91, 1),
-            VerseRef("mateo", 6, 33),
-            VerseRef("juan", 14, 6),
-            VerseRef("proverbios", 18, 10),
-            VerseRef("salmos", 27, 1),
-            VerseRef("romanos", 5, 8),
-            VerseRef("2-timoteo", 1, 7),
-            VerseRef("salmos", 37, 5),
-            VerseRef("galatas", 5, 22),
-            VerseRef("efesios", 2, 8),
-            VerseRef("salmos", 121, 1),
-            VerseRef("juan", 8, 12),
-            VerseRef("1-pedro", 5, 7),
-            VerseRef("salmos", 34, 8),
-            VerseRef("colosenses", 3, 23),
-            VerseRef("hebreos", 13, 8)
+        private data class VersePayload(
+            val body: String,
+            val folder: String,
+            val chapter: Int,
+            val verse: Int
         )
 
         private fun slotHour(slot: Int): Int = when (slot) {
@@ -134,7 +108,6 @@ class VerseAlarmReceiver : BroadcastReceiver() {
         if (action == ACTION_VERSE_ALARM) {
             val slot = intent.getIntExtra(EXTRA_SLOT, 0)
             showVerseNotification(context, slot)
-            // Permanently re-arm this slot for tomorrow at the exact same hour
             scheduleSlot(context, slot, forceTomorrow = true)
         }
     }
@@ -143,7 +116,7 @@ class VerseAlarmReceiver : BroadcastReceiver() {
         val prefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         val uiLang = prefs.getString("flutter.ui_language", "es") ?: "es"
         val bibleVer = prefs.getString("flutter.bible_version", "rvr1960") ?: "rvr1960"
-        val deviceSeed = prefs.getLong("flutter.device_verse_seed", 1L).toInt()
+        val deviceSeed = prefs.getLong("flutter.device_verse_seed", 1L)
 
         val title = when (uiLang) {
             "en" -> when (slot) { 0 -> "Verse of the Day"; 1 -> "Afternoon Verse"; else -> "Evening Verse" }
@@ -153,12 +126,12 @@ class VerseAlarmReceiver : BroadcastReceiver() {
         }
 
         val now = Calendar.getInstance()
-        val year = now.get(Calendar.YEAR)
-        val month = now.get(Calendar.MONTH) + 1
-        val day = now.get(Calendar.DAY_OF_MONTH)
-        val dateCode = year * 10000 + month * 100 + day
-        val hash = ((dateCode * 31 + slot * 97 + deviceSeed * 7919) and 0x7FFFFFFF)
-        val body = loadVerseBodyByHash(context, bibleVer, hash)
+        val year = now.get(Calendar.YEAR).toLong()
+        val month = (now.get(Calendar.MONTH) + 1).toLong()
+        val day = now.get(Calendar.DAY_OF_MONTH).toLong()
+        val dateCode = year * 10000L + month * 100L + day
+        val hash = (((dateCode * 31L + slot.toLong() * 97L + deviceSeed * 7919L) and 0x7FFFFFFFL)).toInt()
+        val payload = loadVersePayloadByHash(context, bibleVer, hash)
 
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -167,7 +140,10 @@ class VerseAlarmReceiver : BroadcastReceiver() {
         }
 
         val openIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(EXTRA_FOLDER, payload.folder)
+            putExtra(EXTRA_CHAPTER, payload.chapter)
+            putExtra(EXTRA_VERSE, payload.verse)
         }
         val contentPi = PendingIntent.getActivity(
             context,
@@ -179,8 +155,8 @@ class VerseAlarmReceiver : BroadcastReceiver() {
         val notif = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setContentText(payload.body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(payload.body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(contentPi)
@@ -189,7 +165,7 @@ class VerseAlarmReceiver : BroadcastReceiver() {
         nm.notify(101 + slot, notif)
     }
 
-    private fun loadVerseBodyByHash(context: Context, bibleVer: String, hash: Int): String {
+    private fun loadVersePayloadByHash(context: Context, bibleVer: String, hash: Int): VersePayload {
         try {
             val am = context.assets
             val indexStr = am.open("flutter_assets/assets/bible/books-index.json").bufferedReader().use { it.readText() }
@@ -218,7 +194,9 @@ class VerseAlarmReceiver : BroadcastReceiver() {
                 val chArr = chaptersArr.getJSONArray(chIdx)
                 val vIdx = (hash / 997) % chArr.length()
                 val vText = chArr.getString(vIdx).trim()
-                return "“$vText” — $bName ${chIdx + 1}:${vIdx + 1}"
+                val realCh = chIdx + 1
+                val realVerse = vIdx + 1
+                return VersePayload("“$vText” — $bName $realCh:$realVerse", folder, realCh, realVerse)
             } else {
                 val chPath = "flutter_assets/assets/bible/$folder/$folder-$chapter.json"
                 val raw = am.open(chPath).bufferedReader().use { it.readText() }
@@ -228,10 +206,10 @@ class VerseAlarmReceiver : BroadcastReceiver() {
                 val vObj = vers.getJSONObject(vIdx)
                 val vNum = vObj.getInt("number")
                 val vText = vObj.getString("verse").trim()
-                return "“$vText” — $bookName $chapter:$vNum"
+                return VersePayload("“$vText” — $bookName $chapter:$vNum", folder, chapter, vNum)
             }
         } catch (_: Exception) {
         }
-        return "“En el principio creó Dios los cielos y la tierra.” — Génesis 1:1"
+        return VersePayload("“En el principio creó Dios los cielos y la tierra.” — Génesis 1:1", "genesis", 1, 1)
     }
 }

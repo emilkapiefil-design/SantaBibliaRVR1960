@@ -17,12 +17,12 @@ Future<void> main() async {
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.light,
   ));
-  await AppState.instance.init();
-  await BibleService.instance.loadBooks();
-  try {
-    await NotificationService.instance.init();
-  } catch (_) {}
+  await Future.wait([
+    AppState.instance.init(),
+    BibleService.instance.loadBooks(),
+  ]);
   runApp(const SantaBibliaApp());
+  NotificationService.instance.init().catchError((_) {});
 }
 
 class SantaBibliaApp extends StatefulWidget {

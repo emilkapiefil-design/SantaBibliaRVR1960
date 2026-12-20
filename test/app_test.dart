@@ -4,6 +4,7 @@ import 'package:santa_biblia_rvr1960/l10n/app_strings.dart';
 import 'package:santa_biblia_rvr1960/l10n/game_bank.dart';
 import 'package:santa_biblia_rvr1960/models/bible_models.dart';
 import 'package:santa_biblia_rvr1960/services/app_state.dart';
+import 'package:santa_biblia_rvr1960/services/bible_service.dart';
 import 'package:santa_biblia_rvr1960/services/bible_versions_service.dart';
 import 'package:santa_biblia_rvr1960/services/search_service.dart';
 import 'package:santa_biblia_rvr1960/theme/app_theme.dart';
@@ -54,6 +55,48 @@ void main() {
     expect(BibleVersionsService.instance.byId('kjv').shortCode, 'KJV');
     expect(BibleVersionsService.instance.byId('pt_aa').shortCode, 'AA');
     expect(BibleVersionsService.instance.byId('fr_apee').shortCode, 'APEE');
+  });
+
+  test('BibleService loads Genesis 1, Psalm 23, John 3, and Revelation 22 across all 4 translations', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppState.instance.init();
+
+    for (final ver in ['rvr1960', 'kjv', 'pt_aa', 'fr_apee']) {
+      await AppState.instance.setBibleVersion(ver);
+      final books = await BibleService.instance.loadBooks();
+      expect(books.length, 66);
+
+      final gen1 = await BibleService.instance.loadChapter('genesis', 1);
+      final psa23 = await BibleService.instance.loadChapter('salmos', 23);
+      final john3 = await BibleService.instance.loadChapter('juan', 3);
+      final rev22 = await BibleService.instance.loadChapter('apocalipsis', 22);
+
+      expect(gen1.verses, isNotEmpty);
+      expect(psa23.verses, isNotEmpty);
+      expect(john3.verses, isNotEmpty);
+      expect(rev22.verses, isNotEmpty);
+    }
+
+    await AppState.instance.setBibleVersion('rvr1960');
+  });
+
+  test('SearchService resolves biblical references offline', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppState.instance.init();
+
+    await AppState.instance.setBibleVersion('rvr1960');
+    final esRes = await SearchService.instance.search('Juan 3:16');
+    expect(esRes.length, 1);
+    expect(esRes.first.book.folder, 'juan');
+    expect(esRes.first.chapter, 3);
+    expect(esRes.first.verse, 16);
+
+    await AppState.instance.setBibleVersion('kjv');
+    final enRes = await SearchService.instance.search('John 3:16');
+    expect(enRes.length, 1);
+    expect(enRes.first.text.toLowerCase(), contains('god so loved the world'));
+
+    await AppState.instance.setBibleVersion('rvr1960');
   });
 
   test('GameBank returns localized questions for all 4 languages', () async {

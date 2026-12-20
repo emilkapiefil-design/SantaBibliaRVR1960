@@ -1,7 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'app_state.dart';
 import 'bible_service.dart';
+
+class VerseTarget {
+  final String folder;
+  final int chapter;
+  final int verse;
+  const VerseTarget({required this.folder, required this.chapter, required this.verse});
+}
 
 class NotificationService {
   NotificationService._();
@@ -9,6 +17,7 @@ class NotificationService {
 
   static const MethodChannel _nativeChannel = MethodChannel('com.santabiblia.rvr1960/verse_alarms');
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
+  final ValueNotifier<VerseTarget?> pendingVerseNotifier = ValueNotifier<VerseTarget?>(null);
   bool _initialized = false;
 
   static const String _channelId = 'daily_verses';
@@ -93,9 +102,33 @@ class NotificationService {
 
   Future<void> init() async {
     if (_initialized) return;
+    _nativeChannel.setMethodCallHandler((call) async {
+      if (call.method == 'openVerse' && call.arguments is Map) {
+        final m = Map<String, dynamic>.from(call.arguments as Map);
+        final folder = m['folder'] as String?;
+        final chapter = (m['chapter'] as num?)?.toInt();
+        final verse = (m['verse'] as num?)?.toInt();
+        if (folder != null && chapter != null && verse != null) {
+          pendingVerseNotifier.value = VerseTarget(folder: folder, chapter: chapter, verse: verse);
+        }
+      }
+    });
+
     const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidInit);
-    await _plugin.initialize(initSettings);
+    await _plugin.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: (resp) {
+        _handlePayload(resp.payload);
+      },
+    );
+
+    try {
+      final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+      if (launchDetails != null && launchDetails.didNotificationLaunchApp) {
+        _handlePayload(launchDetails.notificationResponse?.payload);
+      }
+    } catch (_) {}
 
     final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (androidImpl != null) {
@@ -105,7 +138,41 @@ class NotificationService {
       } catch (_) {}
     }
     _initialized = true;
+    await checkNativePendingVerse();
     await rescheduleAll();
+  }
+
+  void _handlePayload(String? payload) {
+    if (payload == null || payload.isEmpty) return;
+    final parts = payload.split('|');
+    if (parts.length == 3) {
+      final ch = int.tryParse(parts[1]);
+      final vs = int.tryParse(parts[2]);
+      if (ch != null && vs != null) {
+        pendingVerseNotifier.value = VerseTarget(folder: parts[0], chapter: ch, verse: vs);
+      }
+    }
+  }
+
+  Future<void> checkNativePendingVerse() async {
+    try {
+      final res = await _nativeChannel.invokeMethod('consumePendingVerse');
+      if (res is Map) {
+        final m = Map<String, dynamic>.from(res);
+        final folder = m['folder'] as String?;
+        final chapter = (m['chapter'] as num?)?.toInt();
+        final verse = (m['verse'] as num?)?.toInt();
+        if (folder != null && chapter != null && verse != null) {
+          pendingVerseNotifier.value = VerseTarget(folder: folder, chapter: chapter, verse: verse);
+        }
+      }
+    } catch (_) {}
+  }
+
+  VerseTarget? consumePendingVerse() {
+    final v = pendingVerseNotifier.value;
+    pendingVerseNotifier.value = null;
+    return v;
   }
 
   Future<void> rescheduleAll() async {
@@ -141,15 +208,11 @@ class NotificationService {
     };
   }
 
-  Future<String> _buildVerseBody(int slot) async {
-    final picked = await pickVerseFor(DateTime.now(), slot);
-    return '“${picked.text}” — ${picked.bookName} ${picked.chapter}:${picked.verse}';
-  }
-
   Future<void> showTestNow() async {
     if (!_initialized) await init();
     final slot = currentSlotFor(DateTime.now());
-    final body = await _buildVerseBody(slot);
+    final picked = await pickVerseFor(DateTime.now(), slot);
+    final body = '“${picked.text}” — ${picked.bookName} ${picked.chapter}:${picked.verse}';
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
@@ -160,6 +223,12 @@ class NotificationService {
         styleInformation: BigTextStyleInformation(body),
       ),
     );
-    await _plugin.show(999, _titleFor(slot), body, details);
+    await _plugin.show(
+      999,
+      _titleFor(slot),
+      body,
+      details,
+      payload: '${picked.folder}|${picked.chapter}|${picked.verse}',
+    );
   }
 }

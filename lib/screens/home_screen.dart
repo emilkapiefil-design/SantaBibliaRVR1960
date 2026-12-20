@@ -47,18 +47,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _loadedDaySlot = _currentDaySlot();
     _future = _load();
     AppState.instance.addListener(_onState);
+    NotificationService.instance.pendingVerseNotifier.addListener(_onPendingNotificationVerse);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkPendingNotificationVerse());
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     AppState.instance.removeListener(_onState);
+    NotificationService.instance.pendingVerseNotifier.removeListener(_onPendingNotificationVerse);
     super.dispose();
+  }
+
+  void _onPendingNotificationVerse() {
+    if (mounted) _checkPendingNotificationVerse();
+  }
+
+  void _checkPendingNotificationVerse() {
+    final target = NotificationService.instance.consumePendingVerse();
+    if (target != null && mounted) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      _openReader(target.folder, target.chapter, verse: target.verse);
+    }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
+      NotificationService.instance.checkNativePendingVerse();
       final nowSlot = _currentDaySlot();
       if (nowSlot != _loadedDaySlot) {
         _loadedDaySlot = nowSlot;

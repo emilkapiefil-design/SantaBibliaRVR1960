@@ -111,6 +111,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
   Future<void> _init() async {
     _books = await _bible.loadBooks();
     _book = _books.firstWhere((b) => b.folder == widget.initialFolder, orElse: () => _books.first);
+    _chapter = widget.initialChapter.clamp(1, _book!.chapters);
     await _loadChapter();
     await _tts.init();
     if (_selectedVerse > 1) {
@@ -273,7 +274,9 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
                       onPressed: () {
                         setState(() => _fullscreen = false);
                         WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) _scrollToVerse(_selectedVerse);
+                          if (!mounted) return;
+                          _scrollChapterTabIntoView();
+                          _scrollToVerse(_selectedVerse);
                         });
                       },
                       child: const Icon(Icons.fullscreen_exit_rounded),
