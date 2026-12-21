@@ -306,36 +306,62 @@ class _CompleteVerseGameScreenState extends State<CompleteVerseGameScreen> {
 
   Future<void> _init() async {
     _books = await BibleService.instance.loadBooks();
+    if (!mounted) return;
     await _nextRound();
   }
 
   Future<void> _nextRound() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _answered = false;
       _picked = null;
     });
+    final splitPunct = RegExp(r"['’\-—]");
+    final stripNonLetters = RegExp(r'[^\p{L}\s]', unicode: true);
     for (int tries = 0; tries < 30; tries++) {
       final b = _books[_rng.nextInt(_books.length)];
       final ch = 1 + _rng.nextInt(b.chapters);
       final data = await BibleService.instance.loadChapter(b.folder, ch);
+      if (!mounted) return;
       if (data.verses.isEmpty) continue;
       final v = data.verses[_rng.nextInt(data.verses.length)];
       final minLen = widget.difficulty == 'easy' ? 4 : 6;
-      final words = v.text.replaceAll(RegExp(r'[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s]'), '').split(RegExp(r'\s+')).where((w) => w.length >= minLen).toList();
+      final words = v.text
+          .replaceAll(splitPunct, ' ')
+          .replaceAll(stripNonLetters, '')
+          .split(RegExp(r'\s+'))
+          .where((w) => w.length >= minLen)
+          .toList();
       if (words.length < 4) continue;
       final correct = words[_rng.nextInt(words.length)];
-      final masked = v.text.replaceFirst(RegExp('\\b${RegExp.escape(correct)}\\b'), '______');
+      final masked = v.text.replaceFirst(
+        RegExp(r'(?<!\p{L})' + RegExp.escape(correct) + r'(?!\p{L})', unicode: true),
+        '______',
+      );
       if (masked == v.text) continue;
       final opts = <String>{correct};
       for (final w in words) {
         if (opts.length >= 4) break;
         if (w.toLowerCase() != correct.toLowerCase()) opts.add(w);
       }
-      while (opts.length < 4) {
-        opts.add('palabra${opts.length}');
+      if (opts.length < 4) {
+        for (final other in data.verses) {
+          if (opts.length >= 4) break;
+          final more = other.text
+              .replaceAll(splitPunct, ' ')
+              .replaceAll(stripNonLetters, '')
+              .split(RegExp(r'\s+'))
+              .where((w) => w.length >= minLen);
+          for (final w in more) {
+            if (opts.length >= 4) break;
+            if (!opts.any((e) => e.toLowerCase() == w.toLowerCase())) opts.add(w);
+          }
+        }
       }
+      if (opts.length < 4) continue;
       final list = opts.toList()..shuffle(_rng);
+      if (!mounted) return;
       setState(() {
         _masked = masked;
         _fullText = v.text;
@@ -346,13 +372,44 @@ class _CompleteVerseGameScreenState extends State<CompleteVerseGameScreen> {
       });
       return;
     }
-    // Safe fallback to Genesis 1:1 if random tries didn't find enough long words
+    // Localized fallback to Genesis 1:1 if random tries didn't find enough long words
+    if (!mounted) return;
+    final fb = switch (AppState.instance.uiLanguage) {
+      'en' => (
+          'In the ______ God created the heaven and the earth.',
+          'In the beginning God created the heaven and the earth.',
+          'beginning',
+          ['beginning', 'heaven', 'earth', 'spirit'],
+          'Genesis 1:1',
+        ),
+      'pt' => (
+          'No ______ criou Deus os céus e a terra.',
+          'No princípio criou Deus os céus e a terra.',
+          'princípio',
+          ['princípio', 'céus', 'terra', 'espírito'],
+          'Gênesis 1:1',
+        ),
+      'fr' => (
+          'Dieu, au ______, créa les cieux et la terre;',
+          'Dieu, au commencement, créa les cieux et la terre;',
+          'commencement',
+          ['commencement', 'cieux', 'terre', 'esprit'],
+          'Genèse 1:1',
+        ),
+      _ => (
+          'En el ______ creó Dios los cielos y la tierra.',
+          'En el principio creó Dios los cielos y la tierra.',
+          'principio',
+          ['principio', 'cielo', 'tierra', 'espíritu'],
+          'Génesis 1:1',
+        ),
+    };
     setState(() {
-      _masked = 'En el ______ creó Dios los cielos y la tierra.';
-      _fullText = 'En el principio creó Dios los cielos y la tierra.';
-      _answer = 'principio';
-      _options = ['principio', 'cielo', 'tierra', 'espíritu']..shuffle(_rng);
-      _ref = 'Génesis 1:1';
+      _masked = fb.$1;
+      _fullText = fb.$2;
+      _answer = fb.$3;
+      _options = List<String>.from(fb.$4)..shuffle(_rng);
+      _ref = fb.$5;
       _loading = false;
     });
   }

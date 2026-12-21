@@ -135,7 +135,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(sub, style: const TextStyle(fontSize: 12)),
         trailing: Icon(Icons.chevron_right_rounded, color: pal.button),
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)).then((_) => setState(() {})),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)).then((_) {
+          if (mounted) setState(() {});
+        }),
       ),
     );
   }

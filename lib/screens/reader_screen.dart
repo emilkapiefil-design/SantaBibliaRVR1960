@@ -1081,112 +1081,24 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
 
   void _openFavoriteEditor(ChapterData d, Verse v, {required bool isNew, String initialCollection = ''}) {
     final pal = AppPalettes.current();
-    final noteCtrl = TextEditingController();
-    final colCtrl = TextEditingController(text: initialCollection);
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: pal.primary,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              isNew ? AppStrings.t('create_new_favorite') : '${AppStrings.t('add_to_group')} "$initialCollection"',
-              style: TextStyle(color: pal.accent, fontSize: 18, fontWeight: FontWeight.w800, fontFamily: 'SerifBible'),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: pal.secondary,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: pal.accent.withValues(alpha: 0.45)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('${d.bookName} ${d.chapter}:${v.number}', style: TextStyle(color: pal.accent, fontWeight: FontWeight.w800, fontSize: 13)),
-                  const SizedBox(height: 4),
-                  Text('“${v.text}”', maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontFamily: 'SerifBible', height: 1.4)),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (isNew) ...[
-              TextField(
-                controller: colCtrl,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  labelText: AppStrings.t('group_label'),
-                  labelStyle: const TextStyle(color: Colors.white70),
-                  hintText: AppStrings.t('group_hint'),
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  filled: true,
-                  fillColor: pal.secondary,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-            TextField(
-              controller: noteCtrl,
-              style: const TextStyle(color: Colors.white),
-              minLines: 2,
-              maxLines: 4,
-              decoration: InputDecoration(
-                labelText: AppStrings.t('note_optional'),
-                labelStyle: const TextStyle(color: Colors.white70),
-                hintText: AppStrings.t('note_hint_here'),
-                hintStyle: const TextStyle(color: Colors.white38),
-                filled: true,
-                fillColor: pal.secondary,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: pal.accent.withValues(alpha: 0.6)), padding: const EdgeInsets.symmetric(vertical: 13)),
-                    onPressed: () => Navigator.pop(ctx),
-                    child: Text(AppStrings.t('cancel')),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 13)),
-                    onPressed: () async {
-                      await AppState.instance.saveFavorite(FavoriteVerse(
-                        bookFolder: d.bookFolder,
-                        bookName: d.bookName,
-                        chapter: d.chapter,
-                        verse: v.number,
-                        text: v.text,
-                        savedAt: DateTime.now().toIso8601String(),
-                        note: noteCtrl.text.trim(),
-                        collection: colCtrl.text.trim(),
-                      ));
-                      if (!ctx.mounted) return;
-                      Navigator.pop(ctx);
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('${AppStrings.t('saved_in_favorites')}: ${d.bookName} ${d.chapter}:${v.number}')),
-                        );
-                      }
-                    },
-                    child: Text(AppStrings.t('save'), style: const TextStyle(fontWeight: FontWeight.w800)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+      builder: (_) => _FavoriteEditorSheet(
+        chapterData: d,
+        verse: v,
+        isNew: isNew,
+        initialCollection: initialCollection,
+        palette: pal,
+        onSaved: () {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('${AppStrings.t('saved_in_favorites')}: ${d.bookName} ${d.chapter}:${v.number}')),
+            );
+          }
+        },
       ),
     );
   }
@@ -1249,6 +1161,151 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FavoriteEditorSheet extends StatefulWidget {
+  final ChapterData chapterData;
+  final Verse verse;
+  final bool isNew;
+  final String initialCollection;
+  final AppPalette palette;
+  final VoidCallback onSaved;
+
+  const _FavoriteEditorSheet({
+    required this.chapterData,
+    required this.verse,
+    required this.isNew,
+    required this.initialCollection,
+    required this.palette,
+    required this.onSaved,
+  });
+
+  @override
+  State<_FavoriteEditorSheet> createState() => _FavoriteEditorSheetState();
+}
+
+class _FavoriteEditorSheetState extends State<_FavoriteEditorSheet> {
+  late final TextEditingController _noteCtrl;
+  late final TextEditingController _colCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _noteCtrl = TextEditingController();
+    _colCtrl = TextEditingController(text: widget.initialCollection);
+  }
+
+  @override
+  void dispose() {
+    _noteCtrl.dispose();
+    _colCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.chapterData;
+    final v = widget.verse;
+    final pal = widget.palette;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).viewInsets.bottom + 16),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              widget.isNew ? AppStrings.t('create_new_favorite') : '${AppStrings.t('add_to_group')} "${widget.initialCollection}"',
+              style: TextStyle(color: pal.accent, fontSize: 18, fontWeight: FontWeight.w800, fontFamily: 'SerifBible'),
+            ),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: pal.secondary,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: pal.accent.withValues(alpha: 0.45)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${d.bookName} ${d.chapter}:${v.number}', style: TextStyle(color: pal.accent, fontWeight: FontWeight.w800, fontSize: 13)),
+                  const SizedBox(height: 4),
+                  Text('“${v.text}”', maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontFamily: 'SerifBible', height: 1.4)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (widget.isNew) ...[
+              TextField(
+                controller: _colCtrl,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: AppStrings.t('group_label'),
+                  labelStyle: const TextStyle(color: Colors.white70),
+                  hintText: AppStrings.t('group_hint'),
+                  hintStyle: const TextStyle(color: Colors.white38),
+                  filled: true,
+                  fillColor: pal.secondary,
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+            TextField(
+              controller: _noteCtrl,
+              style: const TextStyle(color: Colors.white),
+              minLines: 2,
+              maxLines: 4,
+              decoration: InputDecoration(
+                labelText: AppStrings.t('note_optional'),
+                labelStyle: const TextStyle(color: Colors.white70),
+                hintText: AppStrings.t('note_hint_here'),
+                hintStyle: const TextStyle(color: Colors.white38),
+                filled: true,
+                fillColor: pal.secondary,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: pal.accent.withValues(alpha: 0.6)), padding: const EdgeInsets.symmetric(vertical: 13)),
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(AppStrings.t('cancel')),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 13)),
+                    onPressed: () async {
+                      await AppState.instance.saveFavorite(FavoriteVerse(
+                        bookFolder: d.bookFolder,
+                        bookName: d.bookName,
+                        chapter: d.chapter,
+                        verse: v.number,
+                        text: v.text,
+                        savedAt: DateTime.now().toIso8601String(),
+                        note: _noteCtrl.text.trim(),
+                        collection: _colCtrl.text.trim(),
+                      ));
+                      if (!mounted) return;
+                      Navigator.pop(this.context);
+                      widget.onSaved();
+                    },
+                    child: Text(AppStrings.t('save'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

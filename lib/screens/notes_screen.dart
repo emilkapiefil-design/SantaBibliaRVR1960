@@ -66,7 +66,7 @@ class _NotesScreenState extends State<NotesScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(child: Text(n.title.isEmpty ? AppStrings.t('untitled_note') : n.title, style: TextStyle(color: dark ? Colors.white : const Color(0xFF1F2E3D), fontSize: 17, fontWeight: FontWeight.w800))),
-                    IconButton(onPressed: () async { await AppState.instance.deleteNote(n.id); setState(() {}); }, icon: const Icon(Icons.delete_outline, color: Colors.redAccent)),
+                    IconButton(onPressed: () async { await AppState.instance.deleteNote(n.id); if (mounted) setState(() {}); }, icon: const Icon(Icons.delete_outline, color: Colors.redAccent)),
                   ]),
                   if (n.ref.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(n.ref, style: TextStyle(color: pal.button, fontWeight: FontWeight.w700, fontSize: 12))),
                   Text(n.content, maxLines: 4, overflow: TextOverflow.ellipsis, style: TextStyle(color: dark ? const Color(0xFFEDE6D6) : const Color(0xFF3A352D), height: 1.45)),
@@ -81,51 +81,147 @@ class _NotesScreenState extends State<NotesScreen> {
   }
 
   Future<void> _openEditor({NoteItem? existing}) async {
-    final titleC = TextEditingController(text: existing?.title ?? (widget.initialBookName != null && existing == null ? 'Nota sobre ${widget.initialBookName} ${widget.initialChapter}:${widget.initialVerse}' : ''));
-    final contentC = TextEditingController(text: existing?.content ?? (widget.initialVerseText != null && existing == null ? '"${widget.initialVerseText}"\n\n' : ''));
-    final ref = existing?.ref ?? (widget.initialBookName != null ? '${widget.initialBookName} ${widget.initialChapter}${widget.initialVerse != null ? ':${widget.initialVerse}' : ''}' : '');
-    await showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: const Color(0xFF10294A), shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))), builder: (ctx) {
-      return Padding(
-        padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: MediaQuery.of(ctx).viewInsets.bottom + 16),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4)))),
-          const SizedBox(height: 14),
-          Text(existing == null ? AppStrings.t('new_note') : AppStrings.t('edit_note'), style: const TextStyle(color: AppColors.gold, fontSize: 20, fontWeight: FontWeight.w800, fontFamily: 'SerifBible')),
-          if (ref.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(ref, style: const TextStyle(color: Color(0xFFD8CFAF)))),
-          const SizedBox(height: 12),
-          TextField(controller: titleC, style: const TextStyle(color: Colors.white), decoration: _dec(AppStrings.t('note_title'))),
-          const SizedBox(height: 10),
-          TextField(controller: contentC, style: const TextStyle(color: Colors.white), decoration: _dec(AppStrings.t('note_body_hint')), minLines: 5, maxLines: 10),
-          const SizedBox(height: 14),
-          Row(children: [
-            Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('cancel')))),
-            const SizedBox(width: 12),
-            Expanded(child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: AppColors.gold, foregroundColor: const Color(0xFF2A1F0A)), onPressed: () async {
-              final now = DateTime.now().toIso8601String();
-              final note = NoteItem(
-                id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-                title: titleC.text.trim(),
-                content: contentC.text.trim(),
-                bookFolder: existing?.bookFolder ?? widget.initialBookFolder,
-                bookName: existing?.bookName ?? widget.initialBookName,
-                chapter: existing?.chapter ?? widget.initialChapter,
-                verse: existing?.verse ?? widget.initialVerse,
-                createdAt: existing?.createdAt ?? now,
-                updatedAt: now,
-              );
-              await AppState.instance.saveNote(note);
-              if (!ctx.mounted) return;
-              Navigator.pop(ctx);
-              if (mounted) setState(() {});
-            }, child: Text(AppStrings.t('save')))),
-          ]),
-        ]),
-      );
-    });
+    final pal = AppPalettes.current();
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: pal.primary,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      builder: (_) => _NoteEditorSheet(
+        existing: existing,
+        palette: pal,
+        initialBookFolder: widget.initialBookFolder,
+        initialBookName: widget.initialBookName,
+        initialChapter: widget.initialChapter,
+        initialVerse: widget.initialVerse,
+        initialVerseText: widget.initialVerseText,
+      ),
+    );
+    if (mounted) setState(() {});
   }
 
-  InputDecoration _dec(String hint) => InputDecoration(hintText: hint, hintStyle: const TextStyle(color: Colors.white38), filled: true, fillColor: const Color(0xFF18345A), border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0x55F2C65B))));
+  String _fmtDate(String iso) { try { final d = DateTime.parse(iso).toLocal(); return '${d.day}/${d.month}/${d.year} ${d.hour.toString().padLeft(2,'0')}:${d.minute.toString().padLeft(2,'0')}'; } catch (_) { return ''; } }
+}
 
-  String _fmtDate(String iso) { try { final d = DateTime.parse(iso); return '${d.day}/${d.month}/${d.year} ${d.hour.toString().padLeft(2,'0')}:${d.minute.toString().padLeft(2,'0')}'; } catch (_) { return ''; } }
+class _NoteEditorSheet extends StatefulWidget {
+  final NoteItem? existing;
+  final AppPalette palette;
+  final String? initialBookFolder;
+  final String? initialBookName;
+  final int? initialChapter;
+  final int? initialVerse;
+  final String? initialVerseText;
+
+  const _NoteEditorSheet({
+    required this.existing,
+    required this.palette,
+    required this.initialBookFolder,
+    required this.initialBookName,
+    required this.initialChapter,
+    required this.initialVerse,
+    required this.initialVerseText,
+  });
+
+  @override
+  State<_NoteEditorSheet> createState() => _NoteEditorSheetState();
+}
+
+class _NoteEditorSheetState extends State<_NoteEditorSheet> {
+  late final TextEditingController _titleC;
+  late final TextEditingController _contentC;
+
+  @override
+  void initState() {
+    super.initState();
+    final existing = widget.existing;
+    _titleC = TextEditingController(
+      text: existing?.title ??
+          (widget.initialBookName != null && existing == null
+              ? '${AppStrings.t('notes')} — ${widget.initialBookName} ${widget.initialChapter}${widget.initialVerse != null ? ':${widget.initialVerse}' : ''}'
+              : ''),
+    );
+    _contentC = TextEditingController(
+      text: existing?.content ??
+          (widget.initialVerseText != null && existing == null ? '"${widget.initialVerseText}"\n\n' : ''),
+    );
+  }
+
+  @override
+  void dispose() {
+    _titleC.dispose();
+    _contentC.dispose();
+    super.dispose();
+  }
+
+  InputDecoration _dec(String hint, AppPalette pal) => InputDecoration(
+        hintText: hint,
+        hintStyle: const TextStyle(color: Colors.white38),
+        filled: true,
+        fillColor: pal.secondary,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: pal.accent.withValues(alpha: 0.4)),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final existing = widget.existing;
+    final pal = widget.palette;
+    final ref = existing?.ref ??
+        (widget.initialBookName != null
+            ? '${widget.initialBookName} ${widget.initialChapter}${widget.initialVerse != null ? ':${widget.initialVerse}' : ''}'
+            : '');
+    return Padding(
+      padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: MediaQuery.of(context).viewInsets.bottom + 16),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4)))),
+            const SizedBox(height: 14),
+            Text(existing == null ? AppStrings.t('new_note') : AppStrings.t('edit_note'), style: TextStyle(color: pal.accent, fontSize: 20, fontWeight: FontWeight.w800, fontFamily: 'SerifBible')),
+            if (ref.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text(ref, style: const TextStyle(color: Color(0xFFD8CFAF)))),
+            const SizedBox(height: 12),
+            TextField(controller: _titleC, style: const TextStyle(color: Colors.white), decoration: _dec(AppStrings.t('note_title'), pal)),
+            const SizedBox(height: 10),
+            TextField(controller: _contentC, style: const TextStyle(color: Colors.white), decoration: _dec(AppStrings.t('note_body_hint'), pal), minLines: 5, maxLines: 10),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(child: OutlinedButton(style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: BorderSide(color: pal.accent.withValues(alpha: 0.6))), onPressed: () => Navigator.pop(context), child: Text(AppStrings.t('cancel')))),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary),
+                    onPressed: () async {
+                      final now = DateTime.now().toIso8601String();
+                      final note = NoteItem(
+                        id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
+                        title: _titleC.text.trim(),
+                        content: _contentC.text.trim(),
+                        bookFolder: existing?.bookFolder ?? widget.initialBookFolder,
+                        bookName: existing?.bookName ?? widget.initialBookName,
+                        chapter: existing?.chapter ?? widget.initialChapter,
+                        verse: existing?.verse ?? widget.initialVerse,
+                        createdAt: existing?.createdAt ?? now,
+                        updatedAt: now,
+                      );
+                      await AppState.instance.saveNote(note);
+                      if (!mounted) return;
+                      Navigator.pop(this.context);
+                    },
+                    child: Text(AppStrings.t('save')),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 

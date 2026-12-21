@@ -30,6 +30,7 @@ class _TestamentScreenState extends State<TestamentScreen> {
 
   Future<void> _load() async {
     final books = (await BibleService.instance.loadBooks()).where((b) => b.testament == widget.testament).toList();
+    if (!mounted) return;
     setState(() { _books = books; _filtered = books; _loading = false; });
   }
 

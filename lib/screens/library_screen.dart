@@ -27,6 +27,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
   Future<void> _load() async {
     final books = await BibleService.instance.loadBooks();
+    if (!mounted) return;
     setState(() { _books = books; _filtered = books; _loading = false; });
   }
 
