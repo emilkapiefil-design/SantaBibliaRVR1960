@@ -223,7 +223,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
         bookName: d.bookName,
         chapter: d.chapter,
         verses: d.verses,
-        startFromVerse: _selectedVerse,
+        startFromVerse: AppState.instance.resumeLastPosition ? _selectedVerse : 1,
       );
       if (!_tts.isAvailable && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

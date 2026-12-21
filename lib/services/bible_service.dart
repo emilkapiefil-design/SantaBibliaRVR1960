@@ -84,10 +84,20 @@ class BibleService {
     'apocalipsis': 'Apocalypse',
   };
 
+  static const int _maxCachedChapters = 80;
+
   List<BookInfo>? _esBooks;
   final Map<String, List<BookInfo>> _booksCache = {};
   final Map<String, List<dynamic>> _rawCache = {};
   final Map<String, ChapterData> _chapterCache = {};
+
+  void _cacheChapter(String key, ChapterData data) {
+    _chapterCache.remove(key);
+    _chapterCache[key] = data;
+    while (_chapterCache.length > _maxCachedChapters) {
+      _chapterCache.remove(_chapterCache.keys.first);
+    }
+  }
 
   String get _activeVersion => AppState.instance.bibleVersion;
 
@@ -108,7 +118,10 @@ class BibleService {
     final assetPath = _singleFileAssets[versionId]!;
     final raw = await rootBundle.loadString(assetPath);
     final decoded = await Isolate.run(() => jsonDecode(raw) as List<dynamic>);
-    _rawCache[versionId] = decoded;
+    // Retain only the active large single-file translation in RAM to limit memory footprint.
+    _rawCache
+      ..clear()
+      ..[versionId] = decoded;
     return decoded;
   }
 
@@ -155,7 +168,10 @@ class BibleService {
     final ver = _activeVersion;
     final key = '$ver|$folder|$chapter';
     final cached = _chapterCache[key];
-    if (cached != null) return cached;
+    if (cached != null) {
+      _cacheChapter(key, cached);
+      return cached;
+    }
 
     if (_singleFileAssets.containsKey(ver)) {
       final books = await loadBooks();
@@ -177,7 +193,7 @@ class BibleService {
         numChapters: book.chapters,
         verses: verses,
       );
-      _chapterCache[key] = data;
+      _cacheChapter(key, data);
       return data;
     }
 
@@ -205,7 +221,7 @@ class BibleService {
       numChapters: book.chapters,
       verses: verses,
     );
-    _chapterCache[key] = data;
+    _cacheChapter(key, data);
     return data;
   }
 

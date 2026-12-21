@@ -36,7 +36,7 @@ class BibleVersionsService {
       licenseNote: 'Incluida localmente (66 libros, 1,189 capítulos JSON offline). Autorización de distribución pública pendiente de verificación.',
       isInstalled: true,
       isBuiltIn: true,
-      sizeKb: 4320,
+      sizeKb: 5052,
     ),
     BibleTranslationInfo(
       id: 'kjv',
@@ -58,7 +58,7 @@ class BibleVersionsService {
       licenseNote: 'Tradição João Ferreira de Almeida. Incluída localmente offline (66 livros, 1.189 capítulos). Verificar edição e licença antes de distribuição pública.',
       isInstalled: true,
       isBuiltIn: true,
-      sizeKb: 4250,
+      sizeKb: 3930,
     ),
     BibleTranslationInfo(
       id: 'fr_apee',
@@ -69,7 +69,7 @@ class BibleVersionsService {
       licenseNote: "Édition APEE incluse localement hors ligne (66 livres, 1 189 chapitres). Vérifier les conditions de licence avant distribution publique.",
       isInstalled: true,
       isBuiltIn: true,
-      sizeKb: 4380,
+      sizeKb: 4288,
     ),
   ];
 

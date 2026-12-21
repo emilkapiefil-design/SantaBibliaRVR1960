@@ -359,6 +359,13 @@ class AppState extends ChangeNotifier {
   Future<void> setThemeMode(String v) async {
     themeMode = v;
     darkMode = v == 'dark';
+    if (v == 'dark' && readerTexture == 'parchment') {
+      readerTexture = 'dark';
+      await _prefs.setString(_kReaderTexture, readerTexture);
+    } else if (v == 'light' && readerTexture == 'dark') {
+      readerTexture = 'parchment';
+      await _prefs.setString(_kReaderTexture, readerTexture);
+    }
     await _prefs.setString(_kThemeMode, v);
     await _prefs.setBool(_kDark, darkMode);
     _notify();
@@ -485,7 +492,11 @@ class AppState extends ChangeNotifier {
       await _prefs.remove(_kTtsVoiceLocale);
     } else {
       await _prefs.setString(_kTtsVoiceName, name);
-      if (locale != null) await _prefs.setString(_kTtsVoiceLocale, locale);
+      if (locale != null) {
+        await _prefs.setString(_kTtsVoiceLocale, locale);
+      } else {
+        await _prefs.remove(_kTtsVoiceLocale);
+      }
     }
     _notify();
   }
@@ -539,32 +550,65 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> resetAudioDefaults() async {
-    await setTtsRate(0.45);
-    await setTtsPitch(1.0);
-    await setTtsVolume(0.95);
-    await setPauseBetweenVersesMs(350);
-    await setPauseBetweenChaptersMs(1200);
-    await setContinuousReading(true);
-    await setBackgroundAudio(true);
-    await setResumeLastPosition(true);
-    await setTtsVoice(null, null);
-    await setTtsLanguage(null);
+    ttsRate = 0.45;
+    ttsPitch = 1.0;
+    ttsVolume = 0.95;
+    pauseBetweenVersesMs = 350;
+    pauseBetweenChaptersMs = 1200;
+    continuousReading = true;
+    backgroundAudio = true;
+    resumeLastPosition = true;
+    ttsVoiceName = null;
+    ttsVoiceLocale = null;
+    ttsLanguage = null;
+    await Future.wait([
+      _prefs.setDouble(_kTtsRate, ttsRate),
+      _prefs.setDouble(_kTtsPitch, ttsPitch),
+      _prefs.setDouble(_kTtsVolume, ttsVolume),
+      _prefs.setInt(_kPauseVerses, pauseBetweenVersesMs),
+      _prefs.setInt(_kPauseChapters, pauseBetweenChaptersMs),
+      _prefs.setBool(_kContinuousReading, continuousReading),
+      _prefs.setBool(_kBackgroundAudio, backgroundAudio),
+      _prefs.setBool(_kResumeLastPos, resumeLastPosition),
+      _prefs.remove(_kTtsVoiceName),
+      _prefs.remove(_kTtsVoiceLocale),
+      _prefs.remove(_kTtsLanguage),
+    ]);
+    _notify();
   }
 
   Future<void> resetThemeDefaults() async {
-    await setThemeMode('light');
-    await setPalette('azul_dorado');
-    await setReaderTexture('parchment');
-    await setFontFamily('SerifBible');
-    await setFontSize(20.0);
-    await setLineHeight(1.55);
-    await setVerseSpacing(12.0);
-    await setSideMargin(18.0);
-    await setParagraphSpacing(8.0);
-    await setShowVerseNumbers(true);
-    await setVerseNumStyle('plain');
-    await setAutoScroll(true);
-    await clearCustomColors();
+    themeMode = 'light';
+    darkMode = false;
+    palette = 'azul_dorado';
+    readerTexture = 'parchment';
+    fontFamily = 'SerifBible';
+    fontSize = 20.0;
+    lineHeight = 1.55;
+    verseSpacing = 12.0;
+    sideMargin = 18.0;
+    paragraphSpacing = 8.0;
+    showVerseNumbers = true;
+    verseNumStyle = 'plain';
+    autoScroll = true;
+    customColors = {};
+    await Future.wait([
+      _prefs.setString(_kThemeMode, themeMode),
+      _prefs.setBool(_kDark, darkMode),
+      _prefs.setString(_kPalette, palette),
+      _prefs.setString(_kReaderTexture, readerTexture),
+      _prefs.setString(_kFontFamily, fontFamily),
+      _prefs.setDouble(_kFontSize, fontSize),
+      _prefs.setDouble(_kLineHeight, lineHeight),
+      _prefs.setDouble(_kVerseSpacing, verseSpacing),
+      _prefs.setDouble(_kSideMargin, sideMargin),
+      _prefs.setDouble(_kParagraphSpacing, paragraphSpacing),
+      _prefs.setBool(_kShowVerseNumbers, showVerseNumbers),
+      _prefs.setString(_kVerseNumStyle, verseNumStyle),
+      _prefs.setBool(_kAutoScroll, autoScroll),
+      _prefs.remove(_kCustomColors),
+    ]);
+    _notify();
   }
 
   Future<void> setPlanDone(String key, bool v) async {
