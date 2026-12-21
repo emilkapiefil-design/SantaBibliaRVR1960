@@ -1,0 +1,86 @@
+LICENCIA PROPIETARIA DE SOFTWARE — TODOS LOS DERECHOS RESERVADOS
+
+Copyright (c) 2026 Francisco Rosendo Diaz
+Titular legal: Francisco Rosendo Diaz (persona física)
+Correo de contacto: cheodiaz2004@gmail.com
+Proyecto: Santa Biblia RVR1960
+Identificador de aplicación Android: com.santabiblia.rvr1960
+Año: 2026
+
+-------------------------------------------------------------------------------
+
+1. ALCANCE Y RESERVA DE DERECHOS
+
+Esta licencia propietaria se aplica exclusivamente a los componentes originales
+del software "Santa Biblia RVR1960" (com.santabiblia.rvr1960) cuya titularidad
+corresponda legalmente a Francisco Rosendo Diaz, incluyendo, en la medida en que
+sean de su autoría o titularidad legítima:
+
+  - El código fuente original en Dart y Flutter ubicado en lib/.
+  - El código nativo original en Kotlin ubicado en android/app/src/main/kotlin/.
+  - El diseño visual propio, distribución de pantallas, estilos, temas y lógica
+    de interfaz de usuario originales.
+  - La estructura propia de navegación, arquitectura de servicios, modelos,
+    bancos de contenido original de los juegos y lógica de negocio.
+  - Las pruebas automatizadas y la documentación original del proyecto.
+
+Todos los derechos sobre dichos componentes originales quedan reservados.
+
+2. RESTRICCIONES
+
+Salvo autorización previa y por escrito de Francisco Rosendo Diaz, queda
+prohibido:
+
+  a) Copiar, reproducir o duplicar total o parcialmente los componentes
+     originales cubiertos por esta licencia.
+  b) Modificar, adaptar, traducir o crear obras derivadas a partir del código
+     o diseño original del proyecto.
+  c) Redistribuir, sublicenciar, alquilar, prestar, publicar o poner a
+     disposición de terceros el software original o copias del mismo.
+  d) Comercializar, vender o explotar económicamente el software original o
+     cualquiera de sus componentes protegidos.
+
+3. EXCLUSIÓN EXPRESA DE TEXTOS BÍBLICOS Y MATERIALES DE TERCEROS
+
+Esta licencia NO reclama propiedad ni otorga derechos sobre:
+
+  - Ninguna traducción bíblica incluida o referenciada en el proyecto (entre
+    ellas RVR1960, KJV, PT_AA y FR_APEE), las cuales pertenecen a sus
+    respectivos titulares de derechos o se encuentran sujetas a su propio
+    régimen de dominio público o condiciones de uso.
+  - Bibliotecas, plugins, SDKs, dependencias de Flutter/Dart, Android, Kotlin
+    o Java desarrollados por terceros.
+  - Fuentes tipográficas de terceros (por ejemplo, Libre Baskerville, bajo
+    licencia SIL Open Font License 1.1).
+  - Imágenes, ilustraciones, iconos o recursos gráficos cuya titularidad o
+    licencia corresponda a terceros o esté pendiente de verificación.
+
+4. DEPENDENCIAS DE TERCEROS Y LICENCIAS EXTERNAS
+
+Los componentes de terceros incluidos o utilizados por el proyecto conservan
+íntegramente sus propias licencias (MIT, BSD-3-Clause, Apache 2.0, SIL OFL 1.1
+u otras que correspondan). Ninguna disposición de esta licencia propietaria
+restringe ni reemplaza los derechos y obligaciones establecidos por dichas
+licencias. Consulte THIRD_PARTY_LICENSES.md para más detalles.
+
+5. AVISO SOBRE TRADUCCIONES BÍBLICAS PROTEGIDAS
+
+Esta licencia sobre el software original NO sustituye, no concede ni implica
+autorización o licencia para reproducir, distribuir o comercializar
+traducciones bíblicas protegidas por derechos de autor (en particular RVR1960).
+Cualquier distribución pública o comercial deberá contar previamente con las
+autorizaciones legales correspondientes de los titulares de cada texto bíblico.
+
+6. AUSENCIA DE GARANTÍAS
+
+En la máxima medida permitida por la legislación aplicable, el software se
+proporciona "tal cual" ("as is"), sin garantías expresas ni implícitas de
+ningún tipo.
+
+7. CONTACTO Y AUTORIZACIONES
+
+Para solicitar autorizaciones por escrito, licencias de uso o realizar
+consultas legales relacionadas con este software:
+
+  Titular: Francisco Rosendo Diaz
+  Correo electrónico: cheodiaz2004@gmail.com

@@ -99,6 +99,7 @@ class AboutBibleScreen extends StatelessWidget {
         children: [
           _block(dark, pal, AppStrings.t('app_full_title'), AppStrings.t('about_desc')),
           _block(dark, pal, AppStrings.t('privacy'), AppStrings.t('privacy_desc')),
+          _block(dark, pal, AppStrings.t('legal_info_title'), AppStrings.t('legal_info_desc')),
           _block(dark, pal, AppStrings.t('licenses'), AppStrings.t('licenses_desc')),
         ],
       ),
