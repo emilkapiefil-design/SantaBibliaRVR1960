@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
+import '../l10n/game_bank.dart';
 import '../models/bible_models.dart';
 import '../services/app_state.dart';
 import '../services/bible_service.dart';
@@ -165,21 +166,7 @@ class _QuizGameScreenState extends State<QuizGameScreen> {
   List<String> _options = [];
   String _correct = '';
 
-  static const List<Map<String, Object>> _bank = [
-    {'d': 'easy', 'q': '¿Quién construyó el arca?', 'a': ['Noé', 'Moisés', 'Abraham', 'David'], 'ref': 'Génesis 6:14', 'exp': 'Dios mandó a Noé construir el arca para salvar a su familia del diluvio.'},
-    {'d': 'easy', 'q': '¿En qué libro comienza la Biblia?', 'a': ['Génesis', 'Éxodo', 'Salmos', 'Mateo'], 'ref': 'Génesis 1:1', 'exp': 'Génesis relata la creación del mundo y los inicios del pueblo de Israel.'},
-    {'d': 'easy', 'q': '¿Quién derrotó a Goliat?', 'a': ['David', 'Saúl', 'Sansón', 'Josué'], 'ref': '1 Samuel 17:50', 'exp': 'David venció al filisteo Goliat con una honda y una piedra confiando en Dios.'},
-    {'d': 'easy', 'q': '¿Dónde nació Jesús?', 'a': ['Belén', 'Nazaret', 'Jerusalén', 'Egipto'], 'ref': 'Mateo 2:1', 'exp': 'Jesús nació en Belén de Judea en días del rey Herodes.'},
-    {'d': 'easy', 'q': '¿Cuál es el último libro de la Biblia?', 'a': ['Apocalipsis', 'Judas', 'Hebreos', 'Malaquías'], 'ref': 'Apocalipsis 22:21', 'exp': 'Apocalipsis es el libro profético final del Nuevo Testamento.'},
-    {'d': 'normal', 'q': '¿Cuántos días y noches llovió en el diluvio?', 'a': ['40', '7', '12', '100'], 'ref': 'Génesis 7:12', 'exp': 'Hubo lluvia sobre la tierra cuarenta días y cuarenta noches.'},
-    {'d': 'normal', 'q': '¿Quién fue lanzado al foso de los leones?', 'a': ['Daniel', 'Jeremías', 'Elías', 'José'], 'ref': 'Daniel 6:16', 'exp': 'Daniel fue librado milagrosamente por Dios en el foso de los leones.'},
-    {'d': 'normal', 'q': '¿Quién negó a Jesús tres veces?', 'a': ['Pedro', 'Juan', 'Judas', 'Tomás'], 'ref': 'Lucas 22:61-62', 'exp': 'Pedro negó a Jesús tres veces antes que cantara el gallo.'},
-    {'d': 'normal', 'q': '¿Cuántos libros tiene la Biblia (RVR1960)?', 'a': ['66', '73', '39', '27'], 'ref': 'Canon bíblico', 'exp': '39 libros en el Antiguo Testamento y 27 en el Nuevo Testamento.'},
-    {'d': 'hard', 'q': '¿Quién sucedió a Moisés como líder de Israel?', 'a': ['Josué', 'Caleb', 'Aarón', 'Gedeón'], 'ref': 'Josué 1:1-2', 'exp': 'Josué hijo de Nun fue comisionado para cruzar el Jordán.'},
-    {'d': 'hard', 'q': '¿Qué profeta fue arrebatado en un torbellino con carro de fuego?', 'a': ['Elías', 'Eliseo', 'Isaías', 'Ezequiel'], 'ref': '2 Reyes 2:11', 'exp': 'Elías subió al cielo en un torbellino ante Eliseo.'},
-    {'d': 'expert', 'q': '¿Quién fue el primer rey de Israel?', 'a': ['Saúl', 'David', 'Salomón', 'Samuel'], 'ref': '1 Samuel 10:1', 'exp': 'Samuel ungió a Saúl hijo de Cis como primer rey de Israel.'},
-    {'d': 'expert', 'q': '¿En qué isla estuvo desterrado el apóstol Juan?', 'a': ['Patmos', 'Chipre', 'Creta', 'Malta'], 'ref': 'Apocalipsis 1:9', 'exp': 'Juan estaba en la isla llamada Patmos por causa de la palabra de Dios.'},
-  ];
+  late final List<Map<String, Object>> _bank = GameBank.quizQuestions();
 
   @override
   void initState() {
@@ -226,7 +213,7 @@ class _QuizGameScreenState extends State<QuizGameScreen> {
         playedAt: DateTime.now().toIso8601String(),
       ));
       if (!mounted) return;
-      await _showSummaryDialog(context, 'Preguntas bíblicas', _score, _pool.length, _watch.elapsed.inSeconds);
+      await _showSummaryDialog(context, AppStrings.t('game_quiz'), _score, _pool.length, _watch.elapsed.inSeconds);
       if (mounted) Navigator.pop(context);
     }
   }
@@ -239,7 +226,7 @@ class _QuizGameScreenState extends State<QuizGameScreen> {
 
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
-      appBar: AppBar(title: const Text('Preguntas bíblicas')),
+      appBar: AppBar(title: Text(AppStrings.t('game_quiz'))),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -272,12 +259,12 @@ class _QuizGameScreenState extends State<QuizGameScreen> {
               const SizedBox(height: 6),
               Text(q['exp'] as String, style: const TextStyle(fontSize: 13.5)),
               const SizedBox(height: 4),
-              Text('Referencia: ${q['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
+              Text('${AppStrings.t('reference')}: ${q['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
               const Spacer(),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
                 onPressed: _next,
-                child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : 'Finalizar'),
+                child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : AppStrings.t('finish')),
               ),
             ],
           ],
@@ -392,7 +379,7 @@ class _CompleteVerseGameScreenState extends State<CompleteVerseGameScreen> {
         playedAt: DateTime.now().toIso8601String(),
       ));
       if (!mounted) return;
-      await _showSummaryDialog(context, 'Completa el versículo', _score, _maxRounds, _watch.elapsed.inSeconds);
+      await _showSummaryDialog(context, AppStrings.t('game_complete'), _score, _maxRounds, _watch.elapsed.inSeconds);
       if (mounted) Navigator.pop(context);
     } else {
       await _nextRound();
@@ -405,7 +392,7 @@ class _CompleteVerseGameScreenState extends State<CompleteVerseGameScreen> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
-      appBar: AppBar(title: const Text('Completa el versículo')),
+      appBar: AppBar(title: Text(AppStrings.t('game_complete'))),
       body: _loading
           ? Center(child: CircularProgressIndicator(color: pal.accent))
           : Padding(
@@ -441,7 +428,7 @@ class _CompleteVerseGameScreenState extends State<CompleteVerseGameScreen> {
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
                       onPressed: _advance,
-                      child: Text(_round < _maxRounds ? AppStrings.t('next') : 'Finalizar'),
+                      child: Text(_round < _maxRounds ? AppStrings.t('next') : AppStrings.t('finish')),
                     ),
                   ],
                 ],
@@ -468,16 +455,7 @@ class _TrueFalseGameScreenState extends State<TrueFalseGameScreen> {
   bool _answered = false;
   bool? _picked;
 
-  static const List<Map<String, Object>> _items = [
-    {'s': 'Moisés recibió las tablas de la ley en el monte Sinaí.', 'v': true, 'ref': 'Éxodo 31:18', 'exp': 'Dios entregó a Moisés dos tablas de piedra escritas en el monte Sinaí.'},
-    {'s': 'El libro de Salmos está en el Nuevo Testamento.', 'v': false, 'ref': 'Antiguo Testamento', 'exp': 'Salmos pertenece al Antiguo Testamento.'},
-    {'s': 'Jonás estuvo tres días y tres noches en el vientre de un gran pez.', 'v': true, 'ref': 'Jonás 1:17', 'exp': 'Jehová preparó un gran pez que tragó a Jonás por tres días y tres noches.'},
-    {'s': 'David fue el hermano mayor de todos los hijos de Isaí.', 'v': false, 'ref': '1 Samuel 16:11', 'exp': 'David era el menor de los hijos de Isaí.'},
-    {'s': 'Jesús alimentó a cinco mil hombres con cinco panes y dos peces.', 'v': true, 'ref': 'Mateo 14:17-21', 'exp': 'Todos comieron y se saciaron, y recogieron doce cestas.'},
-    {'s': 'Pablo escribió la epístola a los Romanos.', 'v': true, 'ref': 'Romanos 1:1', 'exp': 'El apóstol Pablo dirigió esta carta a los creyentes de Roma.'},
-    {'s': 'El libro de Hechos fue escrito por el apóstol Pedro.', 'v': false, 'ref': 'Hechos 1:1', 'exp': 'Hechos de los Apóstoles fue escrito por Lucas, dirigido a Teófilo.'},
-    {'s': 'Rut era originaria de Moab.', 'v': true, 'ref': 'Rut 1:4', 'exp': 'Rut era una mujer moabita que acompañó a su suegra Noemí a Belén.'},
-  ];
+  late final List<Map<String, Object>> _items = GameBank.trueFalseItems();
 
   @override
   void initState() {
@@ -514,7 +492,7 @@ class _TrueFalseGameScreenState extends State<TrueFalseGameScreen> {
         playedAt: DateTime.now().toIso8601String(),
       ));
       if (!mounted) return;
-      await _showSummaryDialog(context, 'Verdadero o falso', _score, _pool.length, _watch.elapsed.inSeconds);
+      await _showSummaryDialog(context, AppStrings.t('game_tf'), _score, _pool.length, _watch.elapsed.inSeconds);
       if (mounted) Navigator.pop(context);
     }
   }
@@ -526,7 +504,7 @@ class _TrueFalseGameScreenState extends State<TrueFalseGameScreen> {
     final item = _pool[_idx];
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
-      appBar: AppBar(title: const Text('Verdadero o falso')),
+      appBar: AppBar(title: Text(AppStrings.t('game_tf'))),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -651,7 +629,7 @@ class _GuessBookGameScreenState extends State<GuessBookGameScreen> {
         playedAt: DateTime.now().toIso8601String(),
       ));
       if (!mounted) return;
-      await _showSummaryDialog(context, 'Adivina el libro', _score, _maxRounds, _watch.elapsed.inSeconds);
+      await _showSummaryDialog(context, AppStrings.t('game_guess_book'), _score, _maxRounds, _watch.elapsed.inSeconds);
       if (mounted) Navigator.pop(context);
     } else {
       _nextRound();
@@ -662,19 +640,19 @@ class _GuessBookGameScreenState extends State<GuessBookGameScreen> {
   Widget build(BuildContext context) {
     final pal = AppPalettes.current();
     final dark = Theme.of(context).brightness == Brightness.dark;
-    if (_loading || _target == null) return Scaffold(appBar: AppBar(title: const Text('Adivina el libro')), body: const Center(child: CircularProgressIndicator()));
+    if (_loading || _target == null) return Scaffold(appBar: AppBar(title: Text(AppStrings.t('game_guess_book'))), body: const Center(child: CircularProgressIndicator()));
 
     final t = _target!;
     final clues = [
-      'Testamento: ${t.isOld ? 'Antiguo Testamento' : 'Nuevo Testamento'}',
-      'Cantidad de capítulos: ${t.chapters}',
-      'Posición en el canon bíblico: libro #${t.order} de 66',
-      'Inicial del libro: "${t.name[0]}"',
+      '${AppStrings.t('testament_label')}: ${t.isOld ? AppStrings.t('old_testament_flat') : AppStrings.t('new_testament_flat')}',
+      '${AppStrings.t('chapter_count_label')}: ${t.chapters}',
+      '${AppStrings.t('canon_pos_label')}: #${t.order} / 66',
+      '${AppStrings.t('initial_letter_label')}: "${t.name[0]}"',
     ];
 
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
-      appBar: AppBar(title: const Text('Adivina el libro')),
+      appBar: AppBar(title: Text(AppStrings.t('game_guess_book'))),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -691,7 +669,7 @@ class _GuessBookGameScreenState extends State<GuessBookGameScreen> {
                   for (int i = 0; i < _clueCount; i++)
                     Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• ${clues[i]}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
                   if (!_answered && _clueCount < clues.length)
-                    TextButton(onPressed: () => setState(() => _clueCount++), child: const Text('Ver otra pista')),
+                    TextButton(onPressed: () => setState(() => _clueCount++), child: Text(AppStrings.t('next_clue'))),
                 ],
               ),
             ),
@@ -714,7 +692,7 @@ class _GuessBookGameScreenState extends State<GuessBookGameScreen> {
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
                 onPressed: _advance,
-                child: Text(_round < _maxRounds ? AppStrings.t('next') : 'Finalizar'),
+                child: Text(_round < _maxRounds ? AppStrings.t('next') : AppStrings.t('finish')),
               ),
             ],
           ],
@@ -743,50 +721,7 @@ class _WhoAmIGameScreenState extends State<WhoAmIGameScreen> {
   String? _picked;
   List<String> _options = [];
 
-  static const List<Map<String, Object>> _characters = [
-    {
-      'name': 'Noé',
-      'opts': ['Noé', 'Abraham', 'Moisés', 'Lot'],
-      'clues': ['Fui llamado por Dios para construir un arca.', 'Mi familia entró conmigo en el arca.', 'Sobreviví al diluvio y vi el arco iris como señal del pacto.'],
-      'ref': 'Génesis 6-9',
-      'exp': 'Noé halló gracia ante los ojos de Jehová y construyó el arca.',
-    },
-    {
-      'name': 'Moisés',
-      'opts': ['Moisés', 'Josué', 'Aarón', 'Elías'],
-      'clues': ['Fui puesto en una arquilla de juncos en el río.', 'Vi una zarza que ardía sin consumirse.', 'Guié a Israel fuera de Egipto y recibí la ley en el Sinaí.'],
-      'ref': 'Éxodo 2-20',
-      'exp': 'Dios llamó a Moisés para liberar al pueblo de Israel.',
-    },
-    {
-      'name': 'David',
-      'opts': ['David', 'Saúl', 'Salomón', 'Jonatán'],
-      'clues': ['Cuidaba las ovejas de mi padre en Belén.', 'Tocaba el arpa y derroté a un gigante con una honda.', 'Fui rey de Israel y escribí muchos salmos.'],
-      'ref': '1 Samuel 16-17',
-      'exp': 'David fue ungido por Samuel y llegó a ser rey de Israel.',
-    },
-    {
-      'name': 'Daniel',
-      'opts': ['Daniel', 'José', 'Ezequiel', 'Jeremías'],
-      'clues': ['Fui llevado cautivo a Babilonia siendo joven.', 'Interpreté sueños e inscripciones reales.', 'Oraba tres veces al día y fui librado del foso de los leones.'],
-      'ref': 'Daniel 1-6',
-      'exp': 'Dios protegió a Daniel por su fidelidad.',
-    },
-    {
-      'name': 'Ester',
-      'opts': ['Ester', 'Rut', 'Débora', 'María'],
-      'clues': ['Fui criada por mi primo Mardoqueo.', 'Llegué a ser reina en Susa.', 'Arriesgué mi vida ante el rey para salvar a mi pueblo.'],
-      'ref': 'Ester 2-7',
-      'exp': 'La reina Ester intercedió por el pueblo judío.',
-    },
-    {
-      'name': 'Pablo',
-      'opts': ['Pablo', 'Pedro', 'Bernabé', 'Esteban'],
-      'clues': ['Antes de mi conversión perseguía a la iglesia.', 'Tuve un encuentro con Jesús camino a Damasco.', 'Escribí muchas epístolas y viajé como apóstol a los gentiles.'],
-      'ref': 'Hechos 9',
-      'exp': 'Saulo de Tarso se convirtió en el apóstol Pablo.',
-    },
-  ];
+  late final List<Map<String, Object>> _characters = GameBank.whoAmICharacters();
 
   @override
   void initState() {
@@ -847,7 +782,7 @@ class _WhoAmIGameScreenState extends State<WhoAmIGameScreen> {
 
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
-      appBar: AppBar(title: const Text('¿Quién soy?')),
+      appBar: AppBar(title: Text(AppStrings.t('game_who_am_i'))),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -862,12 +797,12 @@ class _WhoAmIGameScreenState extends State<WhoAmIGameScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (int i = 0; i < _cluesShown; i++)
-                    Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Pista ${i + 1}: ${clues[i]}', style: const TextStyle(fontSize: 15.5, fontFamily: 'SerifBible'))),
+                    Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${AppStrings.t('clue_label')} ${i + 1}: ${clues[i]}', style: const TextStyle(fontSize: 15.5, fontFamily: 'SerifBible'))),
                   if (!_answered && _cluesShown < clues.length)
                     TextButton.icon(
                       onPressed: () => setState(() => _cluesShown++),
                       icon: const Icon(Icons.lightbulb_outline_rounded),
-                      label: const Text('Mostrar siguiente pista'),
+                      label: Text(AppStrings.t('show_next_clue')),
                     ),
                 ],
               ),
@@ -889,12 +824,12 @@ class _WhoAmIGameScreenState extends State<WhoAmIGameScreen> {
             if (_answered) ...[
               Text(c['exp'] as String),
               const SizedBox(height: 4),
-              Text('Referencia: ${c['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
+              Text('${AppStrings.t('reference')}: ${c['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
               const Spacer(),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
                 onPressed: _next,
-                child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : 'Finalizar'),
+                child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : AppStrings.t('finish')),
               ),
             ],
           ],
@@ -909,8 +844,8 @@ Future<void> _showSummaryDialog(BuildContext context, String title, int score, i
   return showDialog(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text('$title — Resultado'),
-      content: Text('Puntaje: $score / $total ($pct%)\nTiempo: ${secs}s\n\nTu puntuación y récord se han guardado localmente.'),
+      title: Text('$title — ${AppStrings.t('round_result')}'),
+      content: Text('${AppStrings.t('score')}: $score / $total ($pct%)\n${AppStrings.t('time_label')}: ${secs}s\n\n${AppStrings.t('score_saved_msg')}'),
       actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(AppStrings.t('close')))],
     ),
   );

@@ -60,12 +60,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const Divider(height: 28),
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text('NOTIFICACIONES DIARIAS', style: TextStyle(color: pal.button, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.1)),
+            child: Text(AppStrings.t('daily_notifications'), style: TextStyle(color: pal.button, fontWeight: FontWeight.w800, fontSize: 12, letterSpacing: 1.1)),
           ),
           SwitchListTile(
             value: s.notifMorning,
             activeThumbColor: pal.accent,
-            title: const Text('Versículo del Día (8:00 AM)'),
+            title: Text(AppStrings.t('notif_morning_label')),
             onChanged: (v) async {
               await s.setNotifMorning(v);
               await NotificationService.instance.rescheduleAll();
@@ -75,7 +75,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SwitchListTile(
             value: s.notifAfternoon,
             activeThumbColor: pal.accent,
-            title: const Text('Versículo de la Tarde (1:00 PM)'),
+            title: Text(AppStrings.t('notif_afternoon_label')),
             onChanged: (v) async {
               await s.setNotifAfternoon(v);
               await NotificationService.instance.rescheduleAll();
@@ -85,7 +85,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SwitchListTile(
             value: s.notifNight,
             activeThumbColor: pal.accent,
-            title: const Text('Versículo de la Noche (7:00 PM)'),
+            title: Text(AppStrings.t('notif_night_label')),
             onChanged: (v) async {
               await s.setNotifNight(v);
               await NotificationService.instance.rescheduleAll();
@@ -96,22 +96,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onPressed: () async {
               await NotificationService.instance.showTestNow();
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Notificación de prueba enviada')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('test_notif_sent'))));
               }
             },
             icon: const Icon(Icons.notifications_active_outlined),
-            label: const Text('Probar notificación ahora'),
+            label: Text(AppStrings.t('test_notif_now')),
           ),
           const Divider(height: 28),
           ListTile(
             leading: Icon(Icons.menu_book_rounded, color: pal.button),
-            title: const Text('Versión bíblica'),
+            title: Text(AppStrings.t('bible_version')),
             subtitle: Text('${activeBible.name} (${activeBible.shortCode})'),
           ),
           ListTile(
             leading: Icon(Icons.offline_pin_outlined, color: pal.button),
-            title: const Text('Funcionamiento offline'),
-            subtitle: const Text('66 libros, 1,189 capítulos, favoritos, notas, historial, juegos y ajustes se guardan localmente.'),
+            title: Text(AppStrings.t('offline_operation')),
+            subtitle: Text(AppStrings.t('offline_operation_sub')),
           ),
         ],
       ),

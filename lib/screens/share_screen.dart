@@ -5,6 +5,7 @@ import '../l10n/app_strings.dart';
 import '../models/bible_models.dart';
 import '../services/app_state.dart';
 import '../services/bible_service.dart';
+import '../services/bible_versions_service.dart';
 import '../theme/app_theme.dart';
 
 class ShareVerseScreen extends StatefulWidget {
@@ -74,9 +75,10 @@ class _ShareVerseScreenState extends State<ShareVerseScreen> {
 
   String _referenceLabel() {
     if (_book == null) return '';
-    if (_mode == 'chapter') return '${_book!.name} $_chapter (RVR1960)';
-    if (_mode == 'range' && _verseTo > _verseFrom) return '${_book!.name} $_chapter:$_verseFrom-$_verseTo (RVR1960)';
-    return '${_book!.name} $_chapter:$_verseFrom (RVR1960)';
+    final code = BibleVersionsService.instance.byId(AppState.instance.bibleVersion).shortCode;
+    if (_mode == 'chapter') return '${_book!.name} $_chapter ($code)';
+    if (_mode == 'range' && _verseTo > _verseFrom) return '${_book!.name} $_chapter:$_verseFrom-$_verseTo ($code)';
+    return '${_book!.name} $_chapter:$_verseFrom ($code)';
   }
 
   @override
@@ -130,7 +132,10 @@ class _ShareVerseScreenState extends State<ShareVerseScreen> {
                       Row(children: [
                         Icon(Icons.menu_book_rounded, color: isLightCard ? pal.primary : pal.accent),
                         const SizedBox(width: 8),
-                        Text('Santa Biblia RVR1960', style: TextStyle(color: isLightCard ? pal.primary : pal.accent, fontWeight: FontWeight.w800)),
+                        Text(
+                          '${AppStrings.t('app_title')} ${BibleVersionsService.instance.byId(AppState.instance.bibleVersion).shortCode}',
+                          style: TextStyle(color: isLightCard ? pal.primary : pal.accent, fontWeight: FontWeight.w800),
+                        ),
                       ]),
                       const SizedBox(height: 12),
                       Text(
@@ -146,7 +151,12 @@ class _ShareVerseScreenState extends State<ShareVerseScreen> {
                 Wrap(
                   spacing: 8,
                   children: [
-                    for (final entry in {'navy_gold': 'Azul y Dorado', 'parchment': 'Pergamino', 'olive': 'Oliva', 'wine': 'Vino'}.entries)
+                    for (final entry in {
+                      'navy_gold': AppStrings.t('card_navy_gold'),
+                      'parchment': AppStrings.t('card_parchment'),
+                      'olive': AppStrings.t('card_olive'),
+                      'wine': AppStrings.t('card_wine'),
+                    }.entries)
                       ChoiceChip(
                         label: Text(entry.value),
                         selected: _cardTheme == entry.key,

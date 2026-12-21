@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/bible_models.dart';
 import '../services/bible_service.dart';
+import '../services/bible_versions_service.dart';
 import '../services/app_state.dart';
 import '../services/tts_service.dart';
 import '../l10n/app_strings.dart';
@@ -965,7 +966,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             ),
             ListTile(
               leading: Icon(fav ? Icons.star_rounded : Icons.star_border_rounded, color: pal.accent),
-              title: Text(fav ? 'Quitar de favoritos' : 'Agregar a favoritos', style: const TextStyle(color: Colors.white)),
+              title: Text(fav ? AppStrings.t('remove_favorite') : AppStrings.t('add_favorite'), style: const TextStyle(color: Colors.white)),
               onTap: () async {
                 Navigator.pop(ctx);
                 if (fav) {
@@ -992,7 +993,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             ),
             ListTile(
               leading: Icon(Icons.headphones_rounded, color: pal.accent),
-              title: const Text('Leer desde este versículo', style: TextStyle(color: Colors.white)),
+              title: Text(AppStrings.t('read_from_verse'), style: const TextStyle(color: Colors.white)),
               onTap: () {
                 Navigator.pop(ctx);
                 setState(() {
@@ -1020,7 +1021,8 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
               title: Text(AppStrings.t('copy'), style: const TextStyle(color: Colors.white)),
               onTap: () async {
                 Navigator.pop(ctx);
-                await Clipboard.setData(ClipboardData(text: '"${v.text}"\n— ${d.bookName} ${d.chapter}:${v.number} (RVR1960)'));
+                final code = BibleVersionsService.instance.byId(AppState.instance.bibleVersion).shortCode;
+                await Clipboard.setData(ClipboardData(text: '"${v.text}"\n— ${d.bookName} ${d.chapter}:${v.number} ($code)'));
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppStrings.t('copied'))));
                 }
@@ -1051,8 +1053,8 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             ),
             ListTile(
               leading: Icon(Icons.add_circle_outline_rounded, color: pal.accent),
-              title: const Text('Crear nuevo', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-              subtitle: const Text('Guardar versículo con una nota (ej. "me quedé aquí")', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              title: Text(AppStrings.t('create_new'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              subtitle: Text(AppStrings.t('create_new_sub'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
               onTap: () {
                 Navigator.pop(ctx);
                 _openFavoriteEditor(d, v, isNew: true);
@@ -1060,8 +1062,8 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             ),
             ListTile(
               leading: Icon(Icons.bookmarks_rounded, color: pal.accent),
-              title: const Text('Agregar a otro', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-              subtitle: Text('Ver favoritos guardados (${AppState.instance.favorites.length}) y asociar', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              title: Text(AppStrings.t('add_to_other'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+              subtitle: Text('${AppStrings.t('add_to_other_sub')} (${AppState.instance.favorites.length})', style: const TextStyle(color: Colors.white70, fontSize: 12)),
               onTap: () {
                 Navigator.pop(ctx);
                 _openExistingFavoritesPicker(d, v);
@@ -1090,7 +1092,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              isNew ? 'Crear nuevo favorito' : 'Agregar a "$initialCollection"',
+              isNew ? AppStrings.t('create_new_favorite') : '${AppStrings.t('add_to_group')} "$initialCollection"',
               style: TextStyle(color: pal.accent, fontSize: 18, fontWeight: FontWeight.w800, fontFamily: 'SerifBible'),
             ),
             const SizedBox(height: 10),
@@ -1116,9 +1118,9 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
                 controller: colCtrl,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  labelText: 'Etiqueta o grupo (opcional)',
+                  labelText: AppStrings.t('group_label'),
                   labelStyle: const TextStyle(color: Colors.white70),
-                  hintText: 'Ej. Lectura diaria, Promesas...',
+                  hintText: AppStrings.t('group_hint'),
                   hintStyle: const TextStyle(color: Colors.white38),
                   filled: true,
                   fillColor: pal.secondary,
@@ -1133,9 +1135,9 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
               minLines: 2,
               maxLines: 4,
               decoration: InputDecoration(
-                labelText: 'Nota (opcional)',
+                labelText: AppStrings.t('note_optional'),
                 labelStyle: const TextStyle(color: Colors.white70),
-                hintText: 'Ej. Me quedé aquí...',
+                hintText: AppStrings.t('note_hint_here'),
                 hintStyle: const TextStyle(color: Colors.white38),
                 filled: true,
                 fillColor: pal.secondary,
@@ -1171,7 +1173,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
                       Navigator.pop(ctx);
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Guardado en favoritos: ${d.bookName} ${d.chapter}:${v.number}')),
+                          SnackBar(content: Text('${AppStrings.t('saved_in_favorites')}: ${d.bookName} ${d.chapter}:${v.number}')),
                         );
                       }
                     },
@@ -1200,12 +1202,12 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Favoritos guardados', style: TextStyle(color: pal.accent, fontSize: 18, fontWeight: FontWeight.w800, fontFamily: 'SerifBible')),
+              Text(AppStrings.t('saved_favorites_title'), style: TextStyle(color: pal.accent, fontSize: 18, fontWeight: FontWeight.w800, fontFamily: 'SerifBible')),
               const SizedBox(height: 8),
               if (existing.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 20),
-                  child: Text('Aún no tienes favoritos guardados. Usa "Crear nuevo" para guardar el primero.', style: TextStyle(color: Colors.white70)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  child: Text(AppStrings.t('no_saved_favorites_yet'), style: const TextStyle(color: Colors.white70)),
                 )
               else
                 ConstrainedBox(

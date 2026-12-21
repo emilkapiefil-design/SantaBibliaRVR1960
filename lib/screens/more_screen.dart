@@ -30,7 +30,7 @@ class MoreScreen extends StatelessWidget {
           _tile(context, pal, dark, Icons.record_voice_over_rounded, AppStrings.t('voice_audio_settings'), AppStrings.t('voice_audio_settings_sub'), const VoiceSettingsScreen()),
           _tile(context, pal, dark, Icons.videogame_asset_rounded, AppStrings.t('bible_games'), AppStrings.t('games_sub'), const GamesScreen()),
           _tile(context, pal, dark, Icons.event_note_rounded, AppStrings.t('reading_plan'), AppStrings.t('plan_sub'), const PlanScreen()),
-          _tile(context, pal, dark, Icons.checklist_rounded, 'Progreso por libros', 'Recuento de capítulos leídos de los 66 libros', const ReadingProgressScreen()),
+          _tile(context, pal, dark, Icons.checklist_rounded, AppStrings.t('book_progress'), AppStrings.t('book_progress_sub'), const ReadingProgressScreen()),
           _tile(context, pal, dark, Icons.note_alt_outlined, AppStrings.t('notes'), AppStrings.t('notes_sub'), const NotesScreen()),
           _tile(context, pal, dark, Icons.history_rounded, AppStrings.t('history'), AppStrings.t('history_sub'), const HistoryScreen()),
           _tile(context, pal, dark, Icons.help_outline_rounded, AppStrings.t('help'), AppStrings.t('help_sub'), const HelpScreen()),
@@ -75,10 +75,10 @@ class HelpScreen extends StatelessWidget {
       appBar: AppBar(title: Text(AppStrings.t('help'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
-        children: const [
-          ListTile(title: Text('Lectura offline'), subtitle: Text('Los 66 libros y 1,189 capítulos de RVR1960 están integrados localmente y funcionan sin Internet.')),
-          ListTile(title: Text('Audio y voz'), subtitle: Text('En el lector, toca Audio para escuchar solo el texto bíblico. Configura motor, idioma y voz en Configuración de voz.')),
-          ListTile(title: Text('Mantén presionado un versículo'), subtitle: Text('Puedes agregar a favoritos, crear una nota, leer desde ese versículo, copiar o compartir.')),
+        children: [
+          ListTile(title: Text(AppStrings.t('help_offline_title')), subtitle: Text(AppStrings.t('help_offline_desc'))),
+          ListTile(title: Text(AppStrings.t('help_audio_title')), subtitle: Text(AppStrings.t('help_audio_desc'))),
+          ListTile(title: Text(AppStrings.t('help_longpress_title')), subtitle: Text(AppStrings.t('help_longpress_desc'))),
         ],
       ),
     );
@@ -97,9 +97,9 @@ class AboutBibleScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _block(dark, pal, 'Santa Biblia RVR1960', 'Aplicación Android offline para lectura de la Biblia Reina-Valera 1960 con 66 libros y 1,189 capítulos.'),
-          _block(dark, pal, AppStrings.t('privacy'), 'Tus favoritos, notas, historial, progreso, récords de juegos y ajustes visuales se almacenan únicamente en tu dispositivo mediante SharedPreferences.'),
-          _block(dark, pal, AppStrings.t('licenses'), '• Fuente tipográfica Libre Baskerville bajo licencia SIL Open Font License (OFL).\n• Texto bíblico RVR1960 incluido en assets locales.\n• Otras traducciones opcionales no incluidas por defecto hasta contar con paquete autorizado.\n• Voces TTS provistas por el sistema Android.'),
+          _block(dark, pal, AppStrings.t('app_full_title'), AppStrings.t('about_desc')),
+          _block(dark, pal, AppStrings.t('privacy'), AppStrings.t('privacy_desc')),
+          _block(dark, pal, AppStrings.t('licenses'), AppStrings.t('licenses_desc')),
         ],
       ),
     );

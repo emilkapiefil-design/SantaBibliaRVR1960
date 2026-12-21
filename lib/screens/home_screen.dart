@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   _drawerItem(Icons.menu_book_rounded, AppStrings.t('nav_library'), () => _go(const LibraryScreen()), pal),
                   _drawerItem(Icons.book_rounded, AppStrings.t('old_testament_flat'), () => _go(const TestamentScreen(testament: 'old')), pal),
                   _drawerItem(Icons.auto_stories_rounded, AppStrings.t('new_testament_flat'), () => _go(const TestamentScreen(testament: 'new')), pal),
-                  _drawerItem(Icons.checklist_rounded, 'Progreso por libros', () => _go(const ReadingProgressScreen()), pal),
+                  _drawerItem(Icons.checklist_rounded, AppStrings.t('book_progress'), () => _go(const ReadingProgressScreen()), pal),
                   _drawerItem(Icons.star_rounded, AppStrings.t('favorites'), () => _go(const FavoritesScreen()), pal),
                   _drawerItem(Icons.edit_note_rounded, AppStrings.t('notes'), () => _go(const NotesScreen()), pal),
                   _drawerItem(Icons.event_available_rounded, AppStrings.t('reading_plan'), () => _go(const PlanScreen()), pal),

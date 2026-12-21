@@ -60,7 +60,7 @@ class _ReadingProgressScreenState extends State<ReadingProgressScreen> {
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : const Color(0xFFF7F0DE),
       appBar: AppBar(
-        title: const Text('Progreso por libros', style: TextStyle(fontFamily: 'SerifBible', fontWeight: FontWeight.w800)),
+        title: Text(AppStrings.t('book_progress'), style: const TextStyle(fontFamily: 'SerifBible', fontWeight: FontWeight.w800)),
       ),
       body: Container(
         decoration: dark
@@ -93,7 +93,7 @@ class _ReadingProgressScreenState extends State<ReadingProgressScreen> {
                             children: [
                               Text(AppStrings.t('progress'), style: TextStyle(color: pal.accent, fontWeight: FontWeight.w800, fontSize: 14)),
                               Text(
-                                '$totalRead de $totalChapters capítulos leídos',
+                                '$totalRead ${AppStrings.t('of_connector')} $totalChapters ${AppStrings.t('chapters_read_summary')}',
                                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 16),
                               ),
                             ],
@@ -155,7 +155,7 @@ class _ReadingProgressScreenState extends State<ReadingProgressScreen> {
                     ),
                   ),
                   Text(
-                    '$readCount de ${b.chapters}',
+                    '$readCount ${AppStrings.t('of_connector')} ${b.chapters}',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
