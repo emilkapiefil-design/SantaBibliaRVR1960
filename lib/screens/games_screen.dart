@@ -227,47 +227,50 @@ class _QuizGameScreenState extends State<QuizGameScreen> {
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
       appBar: AppBar(title: Text(AppStrings.t('game_quiz'))),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('${AppStrings.t('score')}: $_score / ${_pool.length}  •  ${_idx + 1}/${_pool.length}', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
-              child: Text(q['q'] as String, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, fontFamily: 'SerifBible')),
-            ),
-            const SizedBox(height: 14),
-            ...List.generate(_options.length, (i) {
-              final isOk = _options[i] == _correct;
-              final isPicked = _picked == i;
-              Color? bg;
-              if (_answered && isOk) bg = Colors.green.withValues(alpha: 0.24);
-              if (_answered && isPicked && !isOk) bg = Colors.red.withValues(alpha: 0.22);
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: bg ?? (dark ? pal.secondary : Colors.white), alignment: Alignment.centerLeft, padding: const EdgeInsets.all(14)),
-                  onPressed: () => _pick(i),
-                  child: Text(_options[i]),
-                ),
-              );
-            }),
-            if (_answered) ...[
-              const SizedBox(height: 6),
-              Text(q['exp'] as String, style: const TextStyle(fontSize: 13.5)),
-              const SizedBox(height: 4),
-              Text('${AppStrings.t('reference')}: ${q['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
-              const Spacer(),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
-                onPressed: _next,
-                child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : AppStrings.t('finish')),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('${AppStrings.t('score')}: $_score / ${_pool.length}  •  ${_idx + 1}/${_pool.length}', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
+              const SizedBox(height: 14),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
+                child: Text(q['q'] as String, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, fontFamily: 'SerifBible')),
               ),
+              const SizedBox(height: 14),
+              ...List.generate(_options.length, (i) {
+                final isOk = _options[i] == _correct;
+                final isPicked = _picked == i;
+                Color? bg;
+                if (_answered && isOk) bg = Colors.green.withValues(alpha: 0.24);
+                if (_answered && isPicked && !isOk) bg = Colors.red.withValues(alpha: 0.22);
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: bg ?? (dark ? pal.secondary : Colors.white), alignment: Alignment.centerLeft, padding: const EdgeInsets.all(14)),
+                    onPressed: () => _pick(i),
+                    child: Text(_options[i]),
+                  ),
+                );
+              }),
+              if (_answered) ...[
+                const SizedBox(height: 6),
+                Text(q['exp'] as String, style: const TextStyle(fontSize: 13.5)),
+                const SizedBox(height: 4),
+                Text('${AppStrings.t('reference')}: ${q['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 18),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
+                  onPressed: _next,
+                  child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : AppStrings.t('finish')),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -452,43 +455,46 @@ class _CompleteVerseGameScreenState extends State<CompleteVerseGameScreen> {
       appBar: AppBar(title: Text(AppStrings.t('game_complete'))),
       body: _loading
           ? Center(child: CircularProgressIndicator(color: pal.accent))
-          : Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('${AppStrings.t('score')}: $_score / $_maxRounds', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
-                    child: Text(_answered ? _fullText : _masked, style: const TextStyle(fontSize: 17, height: 1.5, fontFamily: 'SerifBible')),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(_ref, style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 14),
-                  ..._options.map((o) {
-                    Color? bg;
-                    if (_answered && o == _answer) bg = Colors.green.withValues(alpha: 0.25);
-                    if (_answered && o == _picked && o != _answer) bg = Colors.red.withValues(alpha: 0.22);
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: bg ?? (dark ? pal.secondary : Colors.white), padding: const EdgeInsets.all(14)),
-                        onPressed: () => _pick(o),
-                        child: Text(o),
-                      ),
-                    );
-                  }),
-                  if (_answered) ...[
-                    const Spacer(),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
-                      onPressed: _advance,
-                      child: Text(_round < _maxRounds ? AppStrings.t('next') : AppStrings.t('finish')),
+          : SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text('${AppStrings.t('score')}: $_score / $_maxRounds', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
+                      child: Text(_answered ? _fullText : _masked, style: const TextStyle(fontSize: 17, height: 1.5, fontFamily: 'SerifBible')),
                     ),
+                    const SizedBox(height: 6),
+                    Text(_ref, style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 14),
+                    ..._options.map((o) {
+                      Color? bg;
+                      if (_answered && o == _answer) bg = Colors.green.withValues(alpha: 0.25);
+                      if (_answered && o == _picked && o != _answer) bg = Colors.red.withValues(alpha: 0.22);
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(backgroundColor: bg ?? (dark ? pal.secondary : Colors.white), padding: const EdgeInsets.all(14)),
+                          onPressed: () => _pick(o),
+                          child: Text(o),
+                        ),
+                      );
+                    }),
+                    if (_answered) ...[
+                      const SizedBox(height: 18),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
+                        onPressed: _advance,
+                        child: Text(_round < _maxRounds ? AppStrings.t('next') : AppStrings.t('finish')),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
     );
@@ -562,53 +568,56 @@ class _TrueFalseGameScreenState extends State<TrueFalseGameScreen> {
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
       appBar: AppBar(title: Text(AppStrings.t('game_tf'))),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('${AppStrings.t('score')}: $_score / ${_pool.length}  •  ${_idx + 1}/${_pool.length}', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
-              child: Text(item['s'] as String, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600, fontFamily: 'SerifBible')),
-            ),
-            const SizedBox(height: 18),
-            Row(
-              children: [
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: _picked == true ? pal.accent : null, padding: const EdgeInsets.symmetric(vertical: 16)),
-                    onPressed: () => _pick(true),
-                    child: Text(AppStrings.t('true_label')),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('${AppStrings.t('score')}: $_score / ${_pool.length}  •  ${_idx + 1}/${_pool.length}', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
+                child: Text(item['s'] as String, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600, fontFamily: 'SerifBible')),
+              ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: _picked == true ? pal.accent : null, padding: const EdgeInsets.symmetric(vertical: 16)),
+                      onPressed: () => _pick(true),
+                      child: Text(AppStrings.t('true_label')),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(backgroundColor: _picked == false ? pal.accent : null, padding: const EdgeInsets.symmetric(vertical: 16)),
-                    onPressed: () => _pick(false),
-                    child: Text(AppStrings.t('false_label')),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: _picked == false ? pal.accent : null, padding: const EdgeInsets.symmetric(vertical: 16)),
+                      onPressed: () => _pick(false),
+                      child: Text(AppStrings.t('false_label')),
+                    ),
                   ),
+                ],
+              ),
+              if (_answered) ...[
+                const SizedBox(height: 16),
+                Text((_picked == (item['v'] as bool)) ? AppStrings.t('correct') : AppStrings.t('incorrect'), style: TextStyle(fontWeight: FontWeight.w800, color: (_picked == (item['v'] as bool)) ? Colors.green : Colors.redAccent)),
+                const SizedBox(height: 6),
+                Text(item['exp'] as String),
+                const SizedBox(height: 4),
+                Text('${AppStrings.t('reference')}: ${item['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 18),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
+                  onPressed: _next,
+                  child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : AppStrings.t('finish')),
                 ),
               ],
-            ),
-            if (_answered) ...[
-              const SizedBox(height: 16),
-              Text((_picked == (item['v'] as bool)) ? AppStrings.t('correct') : AppStrings.t('incorrect'), style: TextStyle(fontWeight: FontWeight.w800, color: (_picked == (item['v'] as bool)) ? Colors.green : Colors.redAccent)),
-              const SizedBox(height: 6),
-              Text(item['exp'] as String),
-              const SizedBox(height: 4),
-              Text('${AppStrings.t('reference')}: ${item['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
-              const Spacer(),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
-                onPressed: _next,
-                child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : AppStrings.t('finish')),
-              ),
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -710,49 +719,52 @@ class _GuessBookGameScreenState extends State<GuessBookGameScreen> {
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
       appBar: AppBar(title: Text(AppStrings.t('game_guess_book'))),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('${AppStrings.t('score')}: $_score / $_maxRounds', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (int i = 0; i < _clueCount; i++)
-                    Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• ${clues[i]}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
-                  if (!_answered && _clueCount < clues.length)
-                    TextButton(onPressed: () => setState(() => _clueCount++), child: Text(AppStrings.t('next_clue'))),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            ..._options.map((b) {
-              Color? bg;
-              if (_answered && b.folder == t.folder) bg = Colors.green.withValues(alpha: 0.25);
-              if (_answered && b.folder == _pickedFolder && b.folder != t.folder) bg = Colors.red.withValues(alpha: 0.22);
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: bg ?? (dark ? pal.secondary : Colors.white), padding: const EdgeInsets.all(14)),
-                  onPressed: () => _pick(b),
-                  child: Text(b.name),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('${AppStrings.t('score')}: $_score / $_maxRounds', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (int i = 0; i < _clueCount; i++)
+                      Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('• ${clues[i]}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600))),
+                    if (!_answered && _clueCount < clues.length)
+                      TextButton(onPressed: () => setState(() => _clueCount++), child: Text(AppStrings.t('next_clue'))),
+                  ],
                 ),
-              );
-            }),
-            if (_answered) ...[
-              const Spacer(),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
-                onPressed: _advance,
-                child: Text(_round < _maxRounds ? AppStrings.t('next') : AppStrings.t('finish')),
               ),
+              const SizedBox(height: 14),
+              ..._options.map((b) {
+                Color? bg;
+                if (_answered && b.folder == t.folder) bg = Colors.green.withValues(alpha: 0.25);
+                if (_answered && b.folder == _pickedFolder && b.folder != t.folder) bg = Colors.red.withValues(alpha: 0.22);
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: bg ?? (dark ? pal.secondary : Colors.white), padding: const EdgeInsets.all(14)),
+                    onPressed: () => _pick(b),
+                    child: Text(b.name),
+                  ),
+                );
+              }),
+              if (_answered) ...[
+                const SizedBox(height: 18),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
+                  onPressed: _advance,
+                  child: Text(_round < _maxRounds ? AppStrings.t('next') : AppStrings.t('finish')),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -840,56 +852,59 @@ class _WhoAmIGameScreenState extends State<WhoAmIGameScreen> {
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
       appBar: AppBar(title: Text(AppStrings.t('game_who_am_i'))),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('${AppStrings.t('score')}: $_score  •  ${_idx + 1}/${_pool.length}', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (int i = 0; i < _cluesShown; i++)
-                    Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${AppStrings.t('clue_label')} ${i + 1}: ${clues[i]}', style: const TextStyle(fontSize: 15.5, fontFamily: 'SerifBible'))),
-                  if (!_answered && _cluesShown < clues.length)
-                    TextButton.icon(
-                      onPressed: () => setState(() => _cluesShown++),
-                      icon: const Icon(Icons.lightbulb_outline_rounded),
-                      label: Text(AppStrings.t('show_next_clue')),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            ..._options.map((o) {
-              Color? bg;
-              if (_answered && o == correct) bg = Colors.green.withValues(alpha: 0.25);
-              if (_answered && o == _picked && o != correct) bg = Colors.red.withValues(alpha: 0.22);
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: bg ?? (dark ? pal.secondary : Colors.white), padding: const EdgeInsets.all(14)),
-                  onPressed: () => _pick(o),
-                  child: Text(o),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('${AppStrings.t('score')}: $_score  •  ${_idx + 1}/${_pool.length}', style: TextStyle(fontWeight: FontWeight.w700, color: pal.button)),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: pal.accent.withValues(alpha: 0.5))),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (int i = 0; i < _cluesShown; i++)
+                      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${AppStrings.t('clue_label')} ${i + 1}: ${clues[i]}', style: const TextStyle(fontSize: 15.5, fontFamily: 'SerifBible'))),
+                    if (!_answered && _cluesShown < clues.length)
+                      TextButton.icon(
+                        onPressed: () => setState(() => _cluesShown++),
+                        icon: const Icon(Icons.lightbulb_outline_rounded),
+                        label: Text(AppStrings.t('show_next_clue')),
+                      ),
+                  ],
                 ),
-              );
-            }),
-            if (_answered) ...[
-              Text(c['exp'] as String),
-              const SizedBox(height: 4),
-              Text('${AppStrings.t('reference')}: ${c['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
-              const Spacer(),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
-                onPressed: _next,
-                child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : AppStrings.t('finish')),
               ),
+              const SizedBox(height: 14),
+              ..._options.map((o) {
+                Color? bg;
+                if (_answered && o == correct) bg = Colors.green.withValues(alpha: 0.25);
+                if (_answered && o == _picked && o != correct) bg = Colors.red.withValues(alpha: 0.22);
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: bg ?? (dark ? pal.secondary : Colors.white), padding: const EdgeInsets.all(14)),
+                    onPressed: () => _pick(o),
+                    child: Text(o),
+                  ),
+                );
+              }),
+              if (_answered) ...[
+                Text(c['exp'] as String),
+                const SizedBox(height: 4),
+                Text('${AppStrings.t('reference')}: ${c['ref']}', style: TextStyle(color: pal.button, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 18),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.symmetric(vertical: 14)),
+                  onPressed: _next,
+                  child: Text(_idx + 1 < _pool.length ? AppStrings.t('next') : AppStrings.t('finish')),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

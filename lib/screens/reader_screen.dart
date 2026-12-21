@@ -240,7 +240,9 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
     final tex = ReaderTextures.byId(s.readerTexture);
     final isDarkTex = tex.isDark || (s.themeMode == 'dark' && s.readerTexture == 'clean');
 
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
       backgroundColor: tex.fallbackColor,
       body: Column(
         children: [
@@ -288,6 +290,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
           if (!_fullscreen) _buildIntegratedBottomDock(pal),
         ],
       ),
+      ),
     );
   }
 
@@ -306,6 +309,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
       child: Row(
         children: [
           IconButton(
+            tooltip: AppStrings.t('previous'),
             icon: Icon(Icons.arrow_back_rounded, color: pal.accent, size: 28),
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -340,10 +344,12 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             ),
           ),
           IconButton(
+            tooltip: AppStrings.t('history'),
             icon: Icon(Icons.history_rounded, color: pal.accent, size: 24),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryScreen())),
           ),
           IconButton(
+            tooltip: AppStrings.t('nav_library'),
             icon: Icon(Icons.menu_book_rounded, color: pal.accent, size: 24),
             onPressed: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const LibraryScreen()));
@@ -351,6 +357,7 @@ class _ReaderScreenState extends State<ReaderScreen> with WidgetsBindingObserver
             },
           ),
           IconButton(
+            tooltip: AppStrings.t('search'),
             icon: Icon(Icons.search_rounded, color: pal.accent, size: 25),
             onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SearchScreen())),
           ),

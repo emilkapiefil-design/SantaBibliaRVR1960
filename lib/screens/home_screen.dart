@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import '../services/app_state.dart';
 import '../services/bible_service.dart';
@@ -147,7 +148,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bgTop = isDark ? const Color(0xFF040A17) : pal.primary;
     final bgMid = isDark ? const Color(0xFF08142B) : pal.secondary;
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
       backgroundColor: isDark ? bgTop : const Color(0xFFF7F0DE),
       drawer: _buildDrawer(context, pal),
       body: FutureBuilder<_HomeData>(
@@ -179,6 +182,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         },
       ),
       bottomNavigationBar: _buildBottomNav(context, pal),
+      ),
     );
   }
 
@@ -317,6 +321,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               color: Colors.black.withValues(alpha: 0.25),
               shape: const CircleBorder(),
               child: IconButton(
+                tooltip: AppStrings.t('more_title'),
                 icon: Icon(Icons.menu_rounded, color: pal.accent, size: 28),
                 onPressed: () => Scaffold.of(ctx).openDrawer(),
               ),
@@ -330,6 +335,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             color: Colors.black.withValues(alpha: 0.25),
             shape: const CircleBorder(),
             child: IconButton(
+              tooltip: AppStrings.t('settings'),
               icon: Icon(Icons.settings_rounded, color: pal.accent, size: 26),
               onPressed: () => _go(const SettingsScreen()),
             ),
