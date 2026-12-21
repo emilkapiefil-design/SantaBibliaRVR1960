@@ -75,6 +75,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                   Text(AppStrings.t('tts_engine'), style: TextStyle(fontWeight: FontWeight.w800, color: pal.button)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    key: ValueKey('tts_engine_$selectedEngine'),
                     initialValue: selectedEngine,
                     items: _tts.engines.map((e) => DropdownMenuItem(value: '$e', child: Text('$e', overflow: TextOverflow.ellipsis))).toList(),
                     onChanged: (v) async {
@@ -89,6 +90,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                   Text(AppStrings.t('voice_language'), style: TextStyle(fontWeight: FontWeight.w800, color: pal.button)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    key: ValueKey('tts_lang_$selectedLang'),
                     initialValue: selectedLang,
                     items: _tts.languages.map((e) => DropdownMenuItem(value: '$e', child: Text('$e'))).toList(),
                     onChanged: (v) async {
@@ -103,6 +105,7 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                   Text(AppStrings.t('voice_select'), style: TextStyle(fontWeight: FontWeight.w800, color: pal.button)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    key: ValueKey('tts_voice_$selectedVoiceName'),
                     initialValue: selectedVoiceName,
                     isExpanded: true,
                     items: voiceItems.map((m) {

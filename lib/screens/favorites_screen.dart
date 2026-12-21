@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import '../l10n/app_strings.dart';
 import '../models/bible_models.dart';
 import '../services/app_state.dart';
+import '../services/search_service.dart';
 import '../theme/app_theme.dart';
 import 'reader_screen.dart';
 
@@ -58,13 +59,13 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     final pal = AppPalettes.current();
     final dark = Theme.of(context).brightness == Brightness.dark;
     final items = AppState.instance.favorites.where((f) {
-      final t = _q.toLowerCase();
+      final t = SearchService.normalize(_q.trim());
       return t.isEmpty ||
-          f.text.toLowerCase().contains(t) ||
-          f.ref.toLowerCase().contains(t) ||
-          f.bookName.toLowerCase().contains(t) ||
-          f.note.toLowerCase().contains(t) ||
-          f.collection.toLowerCase().contains(t);
+          SearchService.normalize(f.text).contains(t) ||
+          SearchService.normalize(f.ref).contains(t) ||
+          SearchService.normalize(f.bookName).contains(t) ||
+          SearchService.normalize(f.note).contains(t) ||
+          SearchService.normalize(f.collection).contains(t);
     }).toList();
 
     return Scaffold(
@@ -191,14 +192,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                               _actionBtn(
                                 Icons.menu_book_rounded,
                                 AppStrings.t('open'),
-                                pal.primary,
                                 dark ? pal.accent : pal.primary,
                                 () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReaderScreen(initialFolder: f.bookFolder, initialChapter: f.chapter, initialVerse: f.verse))),
                               ),
                               _actionBtn(
                                 Icons.copy_rounded,
                                 AppStrings.t('copy'),
-                                pal.primary,
                                 dark ? pal.accent : pal.primary,
                                 () async {
                                   await Clipboard.setData(ClipboardData(text: '"${f.text}"\n— ${f.ref}'));
@@ -209,7 +208,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                               _actionBtn(
                                 Icons.share_rounded,
                                 AppStrings.t('share'),
-                                pal.primary,
                                 dark ? pal.accent : pal.primary,
                                 () => Share.share('"${f.text}"\n— ${f.ref}'),
                               ),
@@ -217,10 +215,22 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                 Icons.delete_outline_rounded,
                                 AppStrings.t('delete'),
                                 Colors.redAccent,
-                                Colors.redAccent,
                                 () async {
-                                  await AppState.instance.removeFavorite(f.key);
-                                  if (mounted) setState(() {});
+                                  final ok = await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      title: Text(AppStrings.t('delete')),
+                                      content: Text(f.ref),
+                                      actions: [
+                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('cancel'))),
+                                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppStrings.t('delete'), style: const TextStyle(color: Colors.redAccent))),
+                                      ],
+                                    ),
+                                  );
+                                  if (ok == true) {
+                                    await AppState.instance.removeFavorite(f.key);
+                                    if (mounted) setState(() {});
+                                  }
                                 },
                               ),
                             ],
@@ -235,7 +245,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     );
   }
 
-  Widget _actionBtn(IconData icon, String label, Color iconColor, Color textColor, VoidCallback onTap) {
+  Widget _actionBtn(IconData icon, String label, Color textColor, VoidCallback onTap) {
     return InkWell(
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,

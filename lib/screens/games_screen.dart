@@ -101,7 +101,7 @@ class _GamesScreenState extends State<GamesScreen> {
           OutlinedButton.icon(
             onPressed: () => _open(const GameStatsScreen()),
             icon: const Icon(Icons.bar_chart_rounded),
-            label: Text('${AppStrings.t('statistics')} (${s.gameHistory.length} partidas)'),
+            label: Text('${AppStrings.t('statistics')} (${s.gameHistory.length})'),
           ),
         ],
       ),
@@ -824,7 +824,7 @@ class _WhoAmIGameScreenState extends State<WhoAmIGameScreen> {
         playedAt: DateTime.now().toIso8601String(),
       ));
       if (!mounted) return;
-      await _showSummaryDialog(context, '¿Quién soy?', _score, _pool.length * 3, _watch.elapsed.inSeconds);
+      await _showSummaryDialog(context, AppStrings.t('game_who_am_i'), _score, _pool.length * 3, _watch.elapsed.inSeconds);
       if (mounted) Navigator.pop(context);
     }
   }

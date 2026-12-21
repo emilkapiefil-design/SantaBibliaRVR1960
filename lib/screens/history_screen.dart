@@ -45,10 +45,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
               itemBuilder: (context, i) {
                 final h = items[i];
                 return Container(
-                  decoration: BoxDecoration(color: dark ? const Color(0xFF162B4A) : Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x66C9A44A))),
+                  decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: pal.accent.withValues(alpha: 0.45))),
                   child: ListTile(
-                    leading: const Icon(Icons.history, color: AppColors.goldDark),
-                    title: Text(h.ref, style: TextStyle(color: dark ? Colors.white : const Color(0xFF1F2E3D), fontWeight: FontWeight.w700)),
+                    leading: Icon(Icons.history, color: pal.button),
+                    title: Text(h.ref, style: TextStyle(color: dark ? Colors.white : pal.text, fontWeight: FontWeight.w700)),
                     subtitle: Text(h.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: dark ? Colors.white60 : Colors.black54)),
                     trailing: Text(_fmtDate(h.visitedAt), style: TextStyle(color: dark ? Colors.white54 : Colors.black45, fontSize: 11)),
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReaderScreen(initialFolder: h.bookFolder, initialChapter: h.chapter, initialVerse: h.verse))),

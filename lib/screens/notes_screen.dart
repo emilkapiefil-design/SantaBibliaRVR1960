@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
 import '../models/bible_models.dart';
 import '../services/app_state.dart';
+import '../services/search_service.dart';
 import '../theme/app_theme.dart';
 
 class NotesScreen extends StatefulWidget {
@@ -33,8 +34,11 @@ class _NotesScreenState extends State<NotesScreen> {
     final pal = AppPalettes.current();
     final dark = Theme.of(context).brightness == Brightness.dark;
     final items = AppState.instance.notes.where((n) {
-      final t = _q.toLowerCase();
-      return t.isEmpty || n.title.toLowerCase().contains(t) || n.content.toLowerCase().contains(t) || n.ref.toLowerCase().contains(t);
+      final t = SearchService.normalize(_q.trim());
+      return t.isEmpty ||
+          SearchService.normalize(n.title).contains(t) ||
+          SearchService.normalize(n.content).contains(t) ||
+          SearchService.normalize(n.ref).contains(t);
     }).toList();
     return Scaffold(
       backgroundColor: dark ? pal.scaffoldDark : pal.scaffoldLight,
@@ -66,7 +70,26 @@ class _NotesScreenState extends State<NotesScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
                     Expanded(child: Text(n.title.isEmpty ? AppStrings.t('untitled_note') : n.title, style: TextStyle(color: dark ? Colors.white : const Color(0xFF1F2E3D), fontSize: 17, fontWeight: FontWeight.w800))),
-                    IconButton(onPressed: () async { await AppState.instance.deleteNote(n.id); if (mounted) setState(() {}); }, icon: const Icon(Icons.delete_outline, color: Colors.redAccent)),
+                    IconButton(
+                      onPressed: () async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: Text(AppStrings.t('delete')),
+                            content: Text(n.title.isEmpty ? AppStrings.t('untitled_note') : n.title),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppStrings.t('cancel'))),
+                              TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppStrings.t('delete'), style: const TextStyle(color: Colors.redAccent))),
+                            ],
+                          ),
+                        );
+                        if (ok == true) {
+                          await AppState.instance.deleteNote(n.id);
+                          if (mounted) setState(() {});
+                        }
+                      },
+                      icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                    ),
                   ]),
                   if (n.ref.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(n.ref, style: TextStyle(color: pal.button, fontWeight: FontWeight.w700, fontSize: 12))),
                   Text(n.content, maxLines: 4, overflow: TextOverflow.ellipsis, style: TextStyle(color: dark ? const Color(0xFFEDE6D6) : const Color(0xFF3A352D), height: 1.45)),
@@ -197,11 +220,19 @@ class _NoteEditorSheetState extends State<_NoteEditorSheet> {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary),
                     onPressed: () async {
+                      final title = _titleC.text.trim();
+                      final content = _contentC.text.trim();
+                      if (title.isEmpty && content.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(AppStrings.t('note_body_hint'))),
+                        );
+                        return;
+                      }
                       final now = DateTime.now().toIso8601String();
                       final note = NoteItem(
                         id: existing?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-                        title: _titleC.text.trim(),
-                        content: _contentC.text.trim(),
+                        title: title,
+                        content: content,
                         bookFolder: existing?.bookFolder ?? widget.initialBookFolder,
                         bookName: existing?.bookName ?? widget.initialBookName,
                         chapter: existing?.chapter ?? widget.initialChapter,

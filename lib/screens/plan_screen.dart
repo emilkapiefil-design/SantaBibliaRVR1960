@@ -69,32 +69,32 @@ class _PlanScreenState extends State<PlanScreen> {
       body: FutureBuilder<List<BookInfo>>(
         future: _booksFuture,
         builder: (context, snap) {
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+          if (!snap.hasData) return Center(child: CircularProgressIndicator(color: pal.accent));
           final items = _buildPlan(snap.data!, _plan);
           final done = items.where((it) => AppState.instance.planDone[it.key(_plan)] == true).length;
           final pct = items.isEmpty ? 0.0 : done / items.length;
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              _planSelector(dark),
+              _planSelector(dark, pal),
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFF1E5791), Color(0xFF163F6B)]),
+                  gradient: LinearGradient(colors: [pal.secondary, pal.primary]),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0x88F2C65B)),
+                  border: Border.all(color: pal.accent.withValues(alpha: 0.6)),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(AppStrings.t('progress'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
                   const SizedBox(height: 8),
-                  LinearProgressIndicator(value: pct, minHeight: 10, backgroundColor: Colors.white24, color: AppColors.gold, borderRadius: BorderRadius.circular(8)),
+                  LinearProgressIndicator(value: pct, minHeight: 10, backgroundColor: Colors.white24, color: pal.accent, borderRadius: BorderRadius.circular(8)),
                   const SizedBox(height: 8),
                   Text('$done / ${items.length} ${AppStrings.t('readings_completed')} · ${(pct * 100).toStringAsFixed(0)}%', style: const TextStyle(color: Color(0xFFEDE6D6))),
                 ]),
               ),
               const SizedBox(height: 14),
-              ...items.asMap().entries.map((e) => _tile(e.value, e.key, dark)),
+              ...items.asMap().entries.map((e) => _tile(e.value, e.key, dark, pal)),
             ],
           );
         },
@@ -102,10 +102,10 @@ class _PlanScreenState extends State<PlanScreen> {
     );
   }
 
-  Widget _planSelector(bool dark) {
+  Widget _planSelector(bool dark, AppPalette pal) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(color: dark ? const Color(0xFF162B4A) : Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: const Color(0x66C9A44A))),
+      decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(12), border: Border.all(color: pal.accent.withValues(alpha: 0.45))),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: _plan,
@@ -122,16 +122,16 @@ class _PlanScreenState extends State<PlanScreen> {
     );
   }
 
-  Widget _tile(_PlanItem item, int index, bool dark) {
+  Widget _tile(_PlanItem item, int index, bool dark, AppPalette pal) {
     final key = item.key(_plan);
     final checked = AppState.instance.planDone[key] == true;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(color: dark ? const Color(0xFF162B4A) : Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0x55C9A44A))),
+      decoration: BoxDecoration(color: dark ? pal.secondary : Colors.white, borderRadius: BorderRadius.circular(10), border: Border.all(color: pal.accent.withValues(alpha: 0.35))),
       child: ListTile(
-        leading: Checkbox(value: checked, activeColor: AppColors.gold, onChanged: (v) async { await AppState.instance.setPlanDone(key, v ?? false); setState(() {}); }),
-        title: Text('${AppStrings.t('day')} ${index + 1}: ${item.label}', style: TextStyle(color: dark ? Colors.white : const Color(0xFF1F2E3D), fontWeight: FontWeight.w600)),
-        trailing: const Icon(Icons.chevron_right, color: AppColors.goldDark),
+        leading: Checkbox(value: checked, activeColor: pal.accent, onChanged: (v) async { await AppState.instance.setPlanDone(key, v ?? false); if (mounted) setState(() {}); }),
+        title: Text('${AppStrings.t('day')} ${index + 1}: ${item.label}', style: TextStyle(color: dark ? Colors.white : pal.text, fontWeight: FontWeight.w600)),
+        trailing: Icon(Icons.chevron_right, color: pal.button),
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReaderScreen(initialFolder: item.book.folder, initialChapter: item.chapter))),
       ),
     );

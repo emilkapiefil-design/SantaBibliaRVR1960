@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
 import '../models/bible_models.dart';
 import '../services/bible_service.dart';
+import '../services/search_service.dart';
 import '../theme/app_theme.dart';
 import 'reader_screen.dart';
 import 'testament_screen.dart';
@@ -32,9 +33,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   void _apply() {
-    final t = _q.text.trim().toLowerCase();
+    final t = SearchService.normalize(_q.text.trim());
     setState(() {
-      _filtered = t.isEmpty ? _books : _books.where((b) => b.name.toLowerCase().contains(t) || b.folder.contains(t)).toList();
+      _filtered = t.isEmpty
+          ? _books
+          : _books.where((b) => SearchService.normalize(b.name).contains(t) || b.folder.contains(t)).toList();
     });
   }
 
@@ -125,17 +128,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: dark ? const Color(0xFF162B4A) : Colors.white,
+              color: dark ? pal.secondary : Colors.white,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0x55C9A44A)),
+              border: Border.all(color: pal.accent.withValues(alpha: 0.45)),
               boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 4, offset: const Offset(0,2))],
             ),
             child: Row(children: [
-              Icon(b.isOld ? Icons.menu_book_rounded : Icons.auto_stories_rounded, color: AppColors.goldDark, size: 20),
+              Icon(b.isOld ? Icons.menu_book_rounded : Icons.auto_stories_rounded, color: pal.button, size: 20),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(b.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: dark ? Colors.white : const Color(0xFF1F2E3D), fontWeight: FontWeight.w700, fontSize: 13)),
-                Text('${b.chapters} capítulos', style: TextStyle(color: dark ? Colors.white60 : Colors.black54, fontSize: 11)),
+                Text(b.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: dark ? Colors.white : pal.text, fontWeight: FontWeight.w700, fontSize: 13)),
+                Text('${b.chapters} ${AppStrings.t('chapters_count')}', style: TextStyle(color: dark ? Colors.white60 : Colors.black54, fontSize: 11)),
               ])),
             ]),
           ),
@@ -145,21 +148,22 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   void _openBook(BuildContext context, BookInfo b) {
-    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: const Color(0xFF10294A), shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))), builder: (ctx) {
+    final pal = AppPalettes.current();
+    showModalBottomSheet(context: context, isScrollControlled: true, backgroundColor: pal.primary, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))), builder: (ctx) {
       return DraggableScrollableSheet(expand: false, initialChildSize: 0.6, maxChildSize: 0.9, builder: (ctx, ctrl) {
         return Column(children: [
           const SizedBox(height: 10),
           Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4))),
           const SizedBox(height: 12),
-          Text(b.name, style: const TextStyle(color: AppColors.gold, fontSize: 22, fontWeight: FontWeight.w800, fontFamily: 'SerifBible')),
+          Text(b.name, style: TextStyle(color: pal.accent, fontSize: 22, fontWeight: FontWeight.w800, fontFamily: 'SerifBible')),
           const SizedBox(height: 4),
-          Text('${b.chapters} capítulos', style: const TextStyle(color: Colors.white70)),
+          Text('${b.chapters} ${AppStrings.t('chapters_count')}', style: const TextStyle(color: Colors.white70)),
           const SizedBox(height: 12),
           Expanded(child: GridView.builder(controller: ctrl, padding: const EdgeInsets.all(16), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 6, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 1), itemCount: b.chapters, itemBuilder: (ctx, i) {
             final n = i + 1;
             return InkWell(onTap: () { Navigator.pop(ctx); Navigator.push(context, MaterialPageRoute(builder: (_) => ReaderScreen(initialFolder: b.folder, initialChapter: n))); }, child: Container(
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: const Color(0xFF1A3A63), borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0x55F2C65B))),
+              decoration: BoxDecoration(color: pal.secondary, borderRadius: BorderRadius.circular(8), border: Border.all(color: pal.accent.withValues(alpha: 0.45))),
               child: Text('$n', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
             ));
           })),

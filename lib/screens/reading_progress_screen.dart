@@ -3,6 +3,7 @@ import '../l10n/app_strings.dart';
 import '../models/bible_models.dart';
 import '../services/app_state.dart';
 import '../services/bible_service.dart';
+import '../services/search_service.dart';
 import '../theme/app_theme.dart';
 import 'reader_screen.dart';
 
@@ -45,10 +46,10 @@ class _ReadingProgressScreenState extends State<ReadingProgressScreen> {
     final pal = AppPalettes.current();
     final dark = Theme.of(context).brightness == Brightness.dark;
     final s = AppState.instance;
-    final q = _q.text.trim().toLowerCase();
+    final q = SearchService.normalize(_q.text.trim());
     final filtered = q.isEmpty
         ? _books
-        : _books.where((b) => b.name.toLowerCase().contains(q) || b.folder.contains(q)).toList();
+        : _books.where((b) => SearchService.normalize(b.name).contains(q) || b.folder.contains(q)).toList();
 
     int totalChapters = 0;
     int totalRead = 0;

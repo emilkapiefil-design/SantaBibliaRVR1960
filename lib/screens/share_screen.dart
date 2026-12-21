@@ -51,17 +51,21 @@ class _ShareVerseScreenState extends State<ShareVerseScreen> {
     final b = _book;
     if (b == null) return;
     final data = await BibleService.instance.loadChapter(b.folder, _chapter.clamp(1, b.chapters));
-    _maxVerse = data.verses.length;
+    if (!mounted) return;
+    _maxVerse = data.verses.isEmpty ? 1 : data.verses.length;
     _verseFrom = _verseFrom.clamp(1, _maxVerse);
     _verseTo = _verseTo.clamp(_verseFrom, _maxVerse);
 
+    final code = BibleVersionsService.instance.byId(AppState.instance.bibleVersion).shortCode;
     String body;
-    if (_mode == 'chapter') {
+    if (data.verses.isEmpty) {
+      body = '';
+    } else if (_mode == 'chapter') {
       body = data.verses.map((v) => '${v.number}. ${v.text}').join('\n');
     } else if (_mode == 'range') {
       body = data.verses.where((v) => v.number >= _verseFrom && v.number <= _verseTo).map((v) => '${v.number}. ${v.text}').join(' ');
     } else if (_mode == 'ref') {
-      body = '${b.name} $_chapter:$_verseFrom (RVR1960)';
+      body = '${b.name} $_chapter:$_verseFrom ($code)';
     } else {
       final v = data.verses.firstWhere((x) => x.number == _verseFrom, orElse: () => data.verses.first);
       body = v.text;

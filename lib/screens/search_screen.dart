@@ -46,15 +46,23 @@ class _SearchScreenState extends State<SearchScreen> {
       _status = AppStrings.t('searching');
     });
 
-    final out = await SearchService.instance.search(q, filterBookFolder: _filterBook);
-    if (!mounted) return;
-    setState(() {
-      _results = out;
-      _searching = false;
-      _status = out.isEmpty
-          ? '${AppStrings.t('no_results')}: "$q".'
-          : '${out.length}${out.length == 250 ? '+' : ''} resultado(s) para "$q"';
-    });
+    try {
+      final out = await SearchService.instance.search(q, filterBookFolder: _filterBook);
+      if (!mounted) return;
+      setState(() {
+        _results = out;
+        _searching = false;
+        _status = out.isEmpty
+            ? '${AppStrings.t('no_results')}: "$q".'
+            : '${out.length}${out.length == 250 ? '+' : ''} — "$q"';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _searching = false;
+        _status = '${AppStrings.t('no_results')}: $e';
+      });
+    }
   }
 
   @override
