@@ -14,6 +14,76 @@ class BibleService {
     'fr_apee': 'assets/bible_fr/fr_apee.json',
   };
 
+  /// Localized French book names for APEE (the bundled JSON keeps English book labels).
+  static const Map<String, String> _frenchBookNames = {
+    'genesis': 'Genèse',
+    'exodo': 'Exode',
+    'levitico': 'Lévitique',
+    'numeros': 'Nombres',
+    'deuteronomio': 'Deutéronome',
+    'josue': 'Josué',
+    'jueces': 'Juges',
+    'rut': 'Ruth',
+    '1-samuel': '1 Samuel',
+    '2-samuel': '2 Samuel',
+    '1-reyes': '1 Rois',
+    '2-reyes': '2 Rois',
+    '1-cronicas': '1 Chroniques',
+    '2-cronicas': '2 Chroniques',
+    'esdras': 'Esdras',
+    'nehemias': 'Néhémie',
+    'ester': 'Esther',
+    'job': 'Job',
+    'salmos': 'Psaumes',
+    'proverbios': 'Proverbes',
+    'eclesiastes': 'Ecclésiaste',
+    'cantares': 'Cantique des Cantiques',
+    'isaias': 'Ésaïe',
+    'jeremias': 'Jérémie',
+    'lamentaciones': 'Lamentations',
+    'ezequiel': 'Ézéchiel',
+    'daniel': 'Daniel',
+    'oseas': 'Osée',
+    'joel': 'Joël',
+    'amos': 'Amos',
+    'abdias': 'Abdias',
+    'jonas': 'Jonas',
+    'miqueas': 'Michée',
+    'nahum': 'Nahum',
+    'habacuc': 'Habacuc',
+    'sofonias': 'Sophonie',
+    'hageo': 'Aggée',
+    'zacarias': 'Zacharie',
+    'malaquias': 'Malachie',
+    'mateo': 'Matthieu',
+    'marcos': 'Marc',
+    'lucas': 'Luc',
+    'juan': 'Jean',
+    'hechos': 'Actes',
+    'romanos': 'Romains',
+    '1-corintios': '1 Corinthiens',
+    '2-corintios': '2 Corinthiens',
+    'galatas': 'Galates',
+    'efesios': 'Éphésiens',
+    'filipenses': 'Philippiens',
+    'colosenses': 'Colossiens',
+    '1-tesalonicenses': '1 Thessaloniciens',
+    '2-tesalonicenses': '2 Thessaloniciens',
+    '1-timoteo': '1 Timothée',
+    '2-timoteo': '2 Timothée',
+    'tito': 'Tite',
+    'filemon': 'Philémon',
+    'hebreos': 'Hébreux',
+    'santiago': 'Jacques',
+    '1-pedro': '1 Pierre',
+    '2-pedro': '2 Pierre',
+    '1-juan': '1 Jean',
+    '2-juan': '2 Jean',
+    '3-juan': '3 Jean',
+    'judas': 'Jude',
+    'apocalipsis': 'Apocalypse',
+  };
+
   List<BookInfo>? _esBooks;
   final Map<String, List<BookInfo>> _booksCache = {};
   final Map<String, List<dynamic>> _rawCache = {};
@@ -56,10 +126,13 @@ class BibleService {
       final base = es[i];
       final kb = rawList[i] as Map<String, dynamic>;
       final chList = kb['chapters'] as List<dynamic>;
+      final localizedName = ver == 'fr_apee'
+          ? (_frenchBookNames[base.folder] ?? (kb['name'] as String?) ?? base.name)
+          : ((kb['name'] as String?) ?? base.name);
       out.add(BookInfo(
         order: base.order,
         folder: base.folder,
-        name: (kb['name'] as String?) ?? base.name,
+        name: localizedName,
         testament: base.testament,
         chapters: chList.length,
       ));

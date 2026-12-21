@@ -217,12 +217,15 @@ class TtsService extends ChangeNotifier {
     required List<Verse> verses,
     int startFromVerse = 1,
   }) async {
+    final token = ++_playbackToken;
     await init();
-    if (!_available || verses.isEmpty) return;
+    if (!_available || verses.isEmpty || token != _playbackToken) return;
 
     // Prevent duplicate playback
     await _tts.stop();
+    if (token != _playbackToken) return;
     await _applySavedSettings();
+    if (token != _playbackToken) return;
 
     _testing = false;
     _paused = false;
@@ -378,8 +381,11 @@ class TtsService extends ChangeNotifier {
   }
 
   Future<void> testVoice({String? overrideLang, Map<String, String>? overrideVoice}) async {
+    final token = ++_playbackToken;
     await init();
+    if (token != _playbackToken) return;
     await _tts.stop();
+    if (token != _playbackToken) return;
     final s = AppState.instance;
     if (overrideLang != null) await _tts.setLanguage(overrideLang);
     if (overrideVoice != null) await _tts.setVoice(overrideVoice);

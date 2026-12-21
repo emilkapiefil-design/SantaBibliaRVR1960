@@ -107,8 +107,15 @@ class VerseAlarmReceiver : BroadcastReceiver() {
 
         if (action == ACTION_VERSE_ALARM) {
             val slot = intent.getIntExtra(EXTRA_SLOT, 0)
-            showVerseNotification(context, slot)
-            scheduleSlot(context, slot, forceTomorrow = true)
+            val pendingResult = goAsync()
+            Thread {
+                try {
+                    showVerseNotification(context.applicationContext, slot)
+                    scheduleSlot(context.applicationContext, slot, forceTomorrow = true)
+                } finally {
+                    pendingResult.finish()
+                }
+            }.start()
         }
     }
 
@@ -131,7 +138,7 @@ class VerseAlarmReceiver : BroadcastReceiver() {
         val day = now.get(Calendar.DAY_OF_MONTH).toLong()
         val dateCode = year * 10000L + month * 100L + day
         val hash = (((dateCode * 31L + slot.toLong() * 97L + deviceSeed * 7919L) and 0x7FFFFFFFL)).toInt()
-        val payload = loadVersePayloadByHash(context, bibleVer, hash)
+        val payload = loadVersePayloadByHash(context, bibleVer, uiLang, hash)
 
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -165,10 +172,71 @@ class VerseAlarmReceiver : BroadcastReceiver() {
         nm.notify(101 + slot, notif)
     }
 
-    private fun loadVersePayloadByHash(context: Context, bibleVer: String, hash: Int): VersePayload {
+    private fun frenchBookName(folder: String, fallback: String): String = when (folder) {
+        "genesis" -> "Genèse"
+        "exodo" -> "Exode"
+        "levitico" -> "Lévitique"
+        "numeros" -> "Nombres"
+        "deuteronomio" -> "Deutéronome"
+        "josue" -> "Josué"
+        "jueces" -> "Juges"
+        "rut" -> "Ruth"
+        "1-reyes" -> "1 Rois"
+        "2-reyes" -> "2 Rois"
+        "1-cronicas" -> "1 Chroniques"
+        "2-cronicas" -> "2 Chroniques"
+        "nehemias" -> "Néhémie"
+        "salmos" -> "Psaumes"
+        "proverbios" -> "Proverbes"
+        "eclesiastes" -> "Ecclésiaste"
+        "cantares" -> "Cantique des Cantiques"
+        "isaias" -> "Ésaïe"
+        "jeremias" -> "Jérémie"
+        "lamentaciones" -> "Lamentations"
+        "ezequiel" -> "Ézéchiel"
+        "oseas" -> "Osée"
+        "joel" -> "Joël"
+        "amos" -> "Amos"
+        "abdias" -> "Abdias"
+        "miqueas" -> "Michée"
+        "sofonias" -> "Sophonie"
+        "hageo" -> "Aggée"
+        "zacarias" -> "Zacharie"
+        "malaquias" -> "Malachie"
+        "mateo" -> "Matthieu"
+        "marcos" -> "Marc"
+        "lucas" -> "Luc"
+        "juan" -> "Jean"
+        "hechos" -> "Actes"
+        "romanos" -> "Romains"
+        "1-corintios" -> "1 Corinthiens"
+        "2-corintios" -> "2 Corinthiens"
+        "galatas" -> "Galates"
+        "efesios" -> "Éphésiens"
+        "filipenses" -> "Philippiens"
+        "colosenses" -> "Colossiens"
+        "1-tesalonicenses" -> "1 Thessaloniciens"
+        "2-tesalonicenses" -> "2 Thessaloniciens"
+        "1-timoteo" -> "1 Timothée"
+        "2-timoteo" -> "2 Timothée"
+        "tito" -> "Tite"
+        "filemon" -> "Philémon"
+        "hebreos" -> "Hébreux"
+        "santiago" -> "Jacques"
+        "1-pedro" -> "1 Pierre"
+        "2-pedro" -> "2 Pierre"
+        "1-juan" -> "1 Jean"
+        "2-juan" -> "2 Jean"
+        "3-juan" -> "3 Jean"
+        "judas" -> "Jude"
+        "apocalipsis" -> "Apocalypse"
+        else -> fallback
+    }
+
+    private fun loadVersePayloadByHash(context: Context, bibleVer: String, uiLang: String, hash: Int): VersePayload {
         try {
             val am = context.assets
-            val indexStr = am.open("flutter_assets/assets/bible/books-index.json").bufferedReader().use { it.readText() }
+            val indexStr = am.open("flutter_assets/assets/bible/books-index.json").bufferedReader().use { it.readText() }.trimStart('\uFEFF')
             val indexArr = JSONArray(indexStr)
             val bookOrder = hash % indexArr.length()
             val bookObj = indexArr.getJSONObject(bookOrder)
@@ -188,7 +256,8 @@ class VerseAlarmReceiver : BroadcastReceiver() {
                 val raw = am.open(singleAsset).bufferedReader().use { it.readText() }.trimStart('\uFEFF')
                 val booksArr = JSONArray(raw)
                 val bObj = booksArr.getJSONObject(bookOrder)
-                val bName = bObj.optString("name", bookName)
+                val rawName = bObj.optString("name", bookName)
+                val bName = if (bibleVer == "fr_apee") frenchBookName(folder, rawName) else rawName
                 val chaptersArr = bObj.getJSONArray("chapters")
                 val chIdx = (chapter - 1).coerceIn(0, chaptersArr.length() - 1)
                 val chArr = chaptersArr.getJSONArray(chIdx)
@@ -199,7 +268,7 @@ class VerseAlarmReceiver : BroadcastReceiver() {
                 return VersePayload("“$vText” — $bName $realCh:$realVerse", folder, realCh, realVerse)
             } else {
                 val chPath = "flutter_assets/assets/bible/$folder/$folder-$chapter.json"
-                val raw = am.open(chPath).bufferedReader().use { it.readText() }
+                val raw = am.open(chPath).bufferedReader().use { it.readText() }.trimStart('\uFEFF')
                 val j = JSONObject(raw)
                 val vers = j.getJSONArray("vers")
                 val vIdx = (hash / 997) % vers.length()
@@ -210,6 +279,11 @@ class VerseAlarmReceiver : BroadcastReceiver() {
             }
         } catch (_: Exception) {
         }
-        return VersePayload("“En el principio creó Dios los cielos y la tierra.” — Génesis 1:1", "genesis", 1, 1)
+        return when (uiLang) {
+            "en" -> VersePayload("“In the beginning God created the heaven and the earth.” — Genesis 1:1", "genesis", 1, 1)
+            "pt" -> VersePayload("“No princípio criou Deus os céus e a terra.” — Gênesis 1:1", "genesis", 1, 1)
+            "fr" -> VersePayload("“Dieu, au commencement, créa les cieux et la terre;” — Genèse 1:1", "genesis", 1, 1)
+            else -> VersePayload("“En el principio creó Dios los cielos y la tierra.” — Génesis 1:1", "genesis", 1, 1)
+        }
     }
 }

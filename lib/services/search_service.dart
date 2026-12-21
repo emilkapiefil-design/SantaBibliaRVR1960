@@ -9,6 +9,7 @@ class SearchResultItem {
   final int verse;
   final String text;
   final String normalizedText;
+  final String normalizedBookName;
 
   const SearchResultItem({
     required this.book,
@@ -16,6 +17,7 @@ class SearchResultItem {
     required this.verse,
     required this.text,
     required this.normalizedText,
+    required this.normalizedBookName,
   });
 }
 
@@ -25,7 +27,8 @@ class SearchService {
 
   final List<SearchResultItem> _index = [];
   String? _indexedVersion;
-  bool _indexing = false;
+  Future<void>? _indexingFuture;
+  String? _indexingVersion;
 
   bool get isIndexed => _indexedVersion == AppState.instance.bibleVersion;
 
@@ -34,48 +37,96 @@ class SearchService {
         .toLowerCase()
         .replaceAll('á', 'a')
         .replaceAll('à', 'a')
+        .replaceAll('â', 'a')
+        .replaceAll('ã', 'a')
+        .replaceAll('ä', 'a')
+        .replaceAll('ç', 'c')
         .replaceAll('é', 'e')
         .replaceAll('è', 'e')
+        .replaceAll('ê', 'e')
+        .replaceAll('ë', 'e')
         .replaceAll('í', 'i')
+        .replaceAll('ì', 'i')
+        .replaceAll('î', 'i')
         .replaceAll('ï', 'i')
+        .replaceAll('ñ', 'n')
         .replaceAll('ó', 'o')
+        .replaceAll('ò', 'o')
+        .replaceAll('ô', 'o')
+        .replaceAll('õ', 'o')
+        .replaceAll('ö', 'o')
         .replaceAll('ú', 'u')
+        .replaceAll('ù', 'u')
+        .replaceAll('û', 'u')
         .replaceAll('ü', 'u')
-        .replaceAll('ñ', 'n');
+        .replaceAll('ý', 'y')
+        .replaceAll('ÿ', 'y')
+        .replaceAll('œ', 'oe')
+        .replaceAll('æ', 'ae');
   }
 
   Future<void> ensureIndexed() async {
     final ver = AppState.instance.bibleVersion;
-    if (_indexedVersion == ver || _indexing) return;
-    _indexing = true;
+    if (_indexedVersion == ver) return;
+    if (_indexingFuture != null && _indexingVersion == ver) {
+      await _indexingFuture;
+      return;
+    }
+    if (_indexingFuture != null) {
+      await _indexingFuture;
+      if (_indexedVersion == AppState.instance.bibleVersion) return;
+    }
+
+    _indexingVersion = ver;
+    final future = _buildIndex(ver);
+    _indexingFuture = future;
     try {
-      final books = await BibleService.instance.loadBooks();
-      final rawItems = <(BookInfo, int, int, String)>[];
-      for (final b in books) {
-        for (int ch = 1; ch <= b.chapters; ch++) {
-          final data = await BibleService.instance.loadChapter(b.folder, ch);
-          for (final v in data.verses) {
-            rawItems.add((b, ch, v.number, v.text));
-          }
+      await future;
+    } finally {
+      if (identical(_indexingFuture, future)) {
+        _indexingFuture = null;
+        _indexingVersion = null;
+      }
+    }
+  }
+
+  Future<void> _buildIndex(String ver) async {
+    final books = await BibleService.instance.loadBooks();
+    final rawItems = <(BookInfo, int, int, String)>[];
+    for (final b in books) {
+      for (int ch = 1; ch <= b.chapters; ch++) {
+        final data = await BibleService.instance.loadChapter(b.folder, ch);
+        for (final v in data.verses) {
+          rawItems.add((b, ch, v.number, v.text));
         }
       }
-      final texts = rawItems.map((e) => e.$4).toList(growable: false);
-      final normalized = await Isolate.run(() => texts.map(normalize).toList(growable: false));
-      _index.clear();
-      for (int i = 0; i < rawItems.length; i++) {
-        final item = rawItems[i];
-        _index.add(SearchResultItem(
-          book: item.$1,
-          chapter: item.$2,
-          verse: item.$3,
-          text: item.$4,
-          normalizedText: normalized[i],
-        ));
-      }
-      _indexedVersion = ver;
-    } finally {
-      _indexing = false;
     }
+    // Abort stale write if active version changed while loading chapters.
+    if (AppState.instance.bibleVersion != ver) return;
+
+    final texts = rawItems.map((e) => e.$4).toList(growable: false);
+    final normalized = await Isolate.run(() => texts.map(normalize).toList(growable: false));
+    if (AppState.instance.bibleVersion != ver) return;
+
+    final bookNormCache = <String, String>{};
+    for (final b in books) {
+      bookNormCache[b.folder] = normalize(b.name);
+    }
+
+    _index.clear();
+    for (int i = 0; i < rawItems.length; i++) {
+      final item = rawItems[i];
+      final book = item.$1;
+      _index.add(SearchResultItem(
+        book: book,
+        chapter: item.$2,
+        verse: item.$3,
+        text: item.$4,
+        normalizedText: normalized[i],
+        normalizedBookName: bookNormCache[book.folder] ?? normalize(book.name),
+      ));
+    }
+    _indexedVersion = ver;
   }
 
   Future<List<SearchResultItem>> search(String rawQuery, {String? filterBookFolder, int maxResults = 250}) async {
@@ -88,6 +139,7 @@ class SearchService {
     final ref = _tryParseRef(q, books);
     if (ref != null) {
       final ch = await BibleService.instance.loadChapter(ref.book.folder, ref.chapter);
+      final bookNorm = normalize(ref.book.name);
       final out = <SearchResultItem>[];
       for (final v in ch.verses) {
         if (ref.verse == null || v.number == ref.verse) {
@@ -97,6 +149,7 @@ class SearchService {
             verse: v.number,
             text: v.text,
             normalizedText: normalize(v.text),
+            normalizedBookName: bookNorm,
           ));
           if (ref.verse != null) break;
         }
@@ -115,7 +168,7 @@ class SearchService {
       if (filterBookFolder != null && item.book.folder != filterBookFolder) continue;
       bool matchesAll = true;
       for (final tok in tokens) {
-        if (!item.normalizedText.contains(tok) && !normalize(item.book.name).contains(tok)) {
+        if (!item.normalizedText.contains(tok) && !item.normalizedBookName.contains(tok)) {
           matchesAll = false;
           break;
         }
@@ -134,17 +187,22 @@ class SearchService {
     final name = normalize(m.group(1)!.trim());
     final chapter = int.tryParse(m.group(2)!);
     final verse = m.group(3) != null ? int.tryParse(m.group(3)!) : null;
-    if (chapter == null) return null;
+    if (chapter == null || name.isEmpty) return null;
 
-    BookInfo? book;
+    BookInfo? exact;
+    BookInfo? prefix;
     for (final b in books) {
       final bn = normalize(b.name);
       final bf = normalize(b.folder);
-      if (bn == name || bf == name || bn.startsWith(name) || name.startsWith(bn)) {
-        book = b;
+      if (bn == name || bf == name) {
+        exact = b;
         break;
       }
+      if (prefix == null && name.length >= 3 && (bn.startsWith(name) || bf.startsWith(name))) {
+        prefix = b;
+      }
     }
+    final book = exact ?? prefix;
     if (book == null || chapter < 1 || chapter > book.chapters) return null;
     return _ParsedRef(book: book, chapter: chapter, verse: verse);
   }
