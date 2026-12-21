@@ -1,0 +1,107 @@
+# Codemagic CI/CD configuration for Santa Biblia RVR1960
+# Repository: https://github.com/emilkapiefil-design/SantaBibliaRVR1960
+#
+# IMPORTANT:
+# - This workflow performs an UNSIGNED iOS build (--no-codesign) to verify
+#   Flutter, Dart, CocoaPods, and Xcode compatibility on macOS in the cloud.
+# - An unsigned Runner.app CANNOT be installed directly on a physical iPhone.
+# - Code signing for real-device installation (Ad Hoc / Development / TestFlight)
+#   requires your Apple Developer account, Team ID, Certificate, and Provisioning
+#   Profile — intentionally NOT invented or committed here.
+
+workflows:
+  santa-biblia-ios:
+    name: Santa Biblia RVR1960 - iOS Unsigned Validation
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: ios-migration-clean
+          include: true
+          source: true
+
+    environment:
+      # Project baseline tested locally previously: Flutter 3.44.8 (stable).
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      vars:
+        BUNDLE_ID: "com.santabiblia.rvr1960"
+        MIN_IOS_VERSION: "13.0"
+
+    scripts:
+      - name: Print toolchain info
+        script: |
+          flutter --version
+          xcodebuild -version
+          pod --version
+
+      - name: Get Flutter dependencies
+        script: |
+          flutter pub get
+
+      - name: Generate iOS scaffold safely and apply ios_config overlay
+        script: |
+          set -euo pipefail
+          if [ ! -d "ios/Runner" ]; then
+            TMP_IOS_DIR="$(mktemp -d)"
+            echo "==> Generating clean iOS scaffold in $TMP_IOS_DIR"
+            flutter create --platforms=ios \
+              --org com.santabiblia \
+              --project-name santa_biblia_rvr1960 \
+              "$TMP_IOS_DIR/app"
+            rm -rf ios
+            cp -R "$TMP_IOS_DIR/app/ios" ./ios
+            rm -rf "$TMP_IOS_DIR"
+          fi
+          chmod +x ios_config/apply_ios_overlay.sh
+          bash ios_config/apply_ios_overlay.sh
+
+      - name: Install iOS CocoaPods dependencies
+        script: |
+          set -euo pipefail
+          flutter precache --ios
+          flutter pub get
+          flutter build ios --config-only --no-codesign
+          cd ios
+          pod install --repo-update
+
+      - name: Run Flutter static analysis
+        script: |
+          set -o pipefail
+          mkdir -p build/ci_logs
+          flutter analyze 2>&1 | tee build/ci_logs/flutter_analyze.log
+
+      - name: Run Flutter unit and widget tests
+        script: |
+          set -o pipefail
+          mkdir -p build/ci_logs
+          flutter test --reporter expanded 2>&1 | tee build/ci_logs/flutter_test.log
+
+      - name: Build iOS release (unsigned validation)
+        script: |
+          set -euo pipefail
+          flutter build ios --release --no-codesign
+
+    artifacts:
+      - build/ios/iphoneos/Runner.app
+      - build/ci_logs/*.log
+      - /tmp/xcodebuild_logs/*.log
+
+# ------------------------------------------------------------------------------
+# FUTURE SIGNED BUILD (NOT ENABLED YET — requires Apple Developer credentials)
+# ------------------------------------------------------------------------------
+# When ready to install on a physical iPhone (Development / Ad Hoc / TestFlight):
+# 1. Enroll in Apple Developer Program (or configure Xcode automatic signing).
+# 2. Configure App Store Connect API key or upload Certificate (.p12) and
+#    Provisioning Profile (.mobileprovision) securely in Codemagic Environment
+#    Variables / Code Signing Identities (NEVER commit them to GitHub).
+# 3. Register bundle identifier: com.santabiblia.rvr1960
+# 4. Duplicate this workflow as `santa-biblia-ios-signed`, add `ios_signing`,
+#    and replace the build step with:
+#      flutter build ipa --release --export-options-plist=...
+# 5. Collect `build/ios/ipa/*.ipa` as artifact.
