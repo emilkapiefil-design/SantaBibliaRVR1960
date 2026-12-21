@@ -6,6 +6,7 @@ import 'package:santa_biblia_rvr1960/models/bible_models.dart';
 import 'package:santa_biblia_rvr1960/services/app_state.dart';
 import 'package:santa_biblia_rvr1960/services/bible_service.dart';
 import 'package:santa_biblia_rvr1960/services/bible_versions_service.dart';
+import 'package:santa_biblia_rvr1960/services/notification_service.dart';
 import 'package:santa_biblia_rvr1960/services/search_service.dart';
 import 'package:santa_biblia_rvr1960/theme/app_theme.dart';
 
@@ -118,5 +119,135 @@ void main() {
 
   test('SearchService normalizes accents properly', () {
     expect(SearchService.normalize('Génesis 1:1 — Jehová'), 'genesis 1:1 — jehova');
+    expect(SearchService.normalize('coração, bênção, pão'), 'coracao, bencao, pao');
+    expect(SearchService.normalize('être français, Ésaïe, cœur, æon'), 'etre francais, esaie, coeur, aeon');
+  });
+
+  test('BibleService localizes French APEE book names', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppState.instance.init();
+    await AppState.instance.setBibleVersion('fr_apee');
+
+    final books = await BibleService.instance.loadBooks();
+    expect(books.length, 66);
+    expect(books.firstWhere((b) => b.folder == 'genesis').name, 'Genèse');
+    expect(books.firstWhere((b) => b.folder == 'salmos').name, 'Psaumes');
+    expect(books.firstWhere((b) => b.folder == 'mateo').name, 'Matthieu');
+    expect(books.firstWhere((b) => b.folder == 'apocalipsis').name, 'Apocalypse');
+
+    await AppState.instance.setBibleVersion('rvr1960');
+  });
+
+  test('AppState supports favorites, notes, history, plans, and batched resets', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppState.instance.init();
+
+    const fav = FavoriteVerse(
+      bookFolder: 'juan',
+      bookName: 'Juan',
+      chapter: 3,
+      verse: 16,
+      text: 'Porque de tal manera amó Dios al mundo...',
+      savedAt: '2026-12-20T00:00:00Z',
+      collection: 'Promesas',
+    );
+    await AppState.instance.saveFavorite(fav);
+    expect(AppState.instance.isFavorite('juan', 3, 16), true);
+    await AppState.instance.removeFavorite(fav.key);
+    expect(AppState.instance.isFavorite('juan', 3, 16), false);
+
+    const note = NoteItem(
+      id: 'n1',
+      title: 'Reflexión',
+      content: 'Versículo clave',
+      bookFolder: 'salmos',
+      bookName: 'Salmos',
+      chapter: 23,
+      verse: 1,
+      createdAt: '2026-12-20T00:00:00Z',
+      updatedAt: '2026-12-20T00:00:00Z',
+    );
+    await AppState.instance.saveNote(note);
+    expect(AppState.instance.notes.length, 1);
+    await AppState.instance.deleteNote('n1');
+    expect(AppState.instance.notes, isEmpty);
+
+    await AppState.instance.addHistory(const HistoryEntry(
+      bookFolder: 'genesis',
+      bookName: 'Génesis',
+      chapter: 1,
+      verse: 1,
+      text: 'En el principio...',
+      visitedAt: '2026-12-20T00:00:00Z',
+    ));
+    await AppState.instance.addHistory(const HistoryEntry(
+      bookFolder: 'genesis',
+      bookName: 'Génesis',
+      chapter: 1,
+      verse: 1,
+      text: 'En el principio...',
+      visitedAt: '2026-12-20T01:00:00Z',
+    ));
+    expect(AppState.instance.history.length, 1);
+    await AppState.instance.clearHistory();
+    expect(AppState.instance.history, isEmpty);
+
+    await AppState.instance.setPlanDone('gospels30|mateo|1', true);
+    expect(AppState.instance.planDone['gospels30|mateo|1'], true);
+
+    await AppState.instance.setThemeMode('dark');
+    expect(AppState.instance.darkMode, true);
+    expect(AppState.instance.readerTexture, 'dark');
+    await AppState.instance.resetThemeDefaults();
+    expect(AppState.instance.themeMode, 'light');
+    expect(AppState.instance.readerTexture, 'parchment');
+    expect(AppState.instance.palette, 'azul_dorado');
+
+    await AppState.instance.setTtsVoice('es-voice', 'es-ES');
+    await AppState.instance.setTtsVoice('other-voice', null);
+    expect(AppState.instance.ttsVoiceLocale, isNull);
+    await AppState.instance.resetAudioDefaults();
+    expect(AppState.instance.ttsVoiceName, isNull);
+    expect(AppState.instance.ttsRate, 0.45);
+  });
+
+  test('BibleVersionsService reports accurate offline sizes for all 4 translations', () {
+    for (final v in BibleVersionsService.catalog) {
+      expect(v.isInstalled, true);
+      expect(v.sizeKb, greaterThan(3000));
+    }
+  });
+
+  test('NotificationService computes slots and deterministic verse hashes', () {
+    expect(NotificationService.currentSlotFor(DateTime(2026, 12, 20, 8)), 0);
+    expect(NotificationService.currentSlotFor(DateTime(2026, 12, 20, 14)), 1);
+    expect(NotificationService.currentSlotFor(DateTime(2026, 12, 20, 20)), 2);
+    expect(NotificationService.slotHour(0), 8);
+    expect(NotificationService.slotHour(1), 13);
+    expect(NotificationService.slotHour(2), 19);
+
+    final h1 = NotificationService.verseHashFor(DateTime(2026, 12, 20), 0, 123456);
+    final h2 = NotificationService.verseHashFor(DateTime(2026, 12, 20), 0, 123456);
+    final h3 = NotificationService.verseHashFor(DateTime(2026, 12, 20), 1, 123456);
+    expect(h1, equals(h2));
+    expect(h1, greaterThanOrEqualTo(0));
+    expect(h1, isNot(equals(h3)));
+  });
+
+  test('SearchService handles Portuguese and French reference lookups', () async {
+    SharedPreferences.setMockInitialValues({});
+    await AppState.instance.init();
+
+    await AppState.instance.setBibleVersion('pt_aa');
+    final ptRes = await SearchService.instance.search('Salmos 23:1');
+    expect(ptRes.length, 1);
+    expect(ptRes.first.book.folder, 'salmos');
+
+    await AppState.instance.setBibleVersion('fr_apee');
+    final frRes = await SearchService.instance.search('Psaumes 23:1');
+    expect(frRes.length, 1);
+    expect(frRes.first.book.name, 'Psaumes');
+
+    await AppState.instance.setBibleVersion('rvr1960');
   });
 }
