@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../l10n/app_strings.dart';
 import '../services/app_state.dart';
@@ -71,21 +72,31 @@ class _VoiceSettingsScreenState extends State<VoiceSettingsScreen> {
                     decoration: BoxDecoration(color: Colors.red.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
                     child: Text('Error TTS: ${_tts.lastError}', style: const TextStyle(color: Colors.redAccent)),
                   ),
-                _card(dark, pal, [
-                  Text(AppStrings.t('tts_engine'), style: TextStyle(fontWeight: FontWeight.w800, color: pal.button)),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    key: ValueKey('tts_engine_$selectedEngine'),
-                    initialValue: selectedEngine,
-                    items: _tts.engines.map((e) => DropdownMenuItem(value: '$e', child: Text('$e', overflow: TextOverflow.ellipsis))).toList(),
-                    onChanged: (v) async {
-                      if (v != null) await _tts.setEngine(v);
-                    },
-                    decoration: const InputDecoration(border: OutlineInputBorder()),
-                  ),
-                  const SizedBox(height: 6),
-                  Text('Motores reales detectados: ${_tts.engines.length}. Predeterminado: ${_tts.defaultEngine ?? 'Sistema'}', style: TextStyle(fontSize: 12, color: dark ? Colors.white70 : Colors.black54)),
-                ]),
+                if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+                  _card(dark, pal, [
+                    Text(AppStrings.t('tts_engine'), style: TextStyle(fontWeight: FontWeight.w800, color: pal.button)),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      key: ValueKey('tts_engine_$selectedEngine'),
+                      initialValue: selectedEngine,
+                      items: _tts.engines.map((e) => DropdownMenuItem(value: '$e', child: Text('$e', overflow: TextOverflow.ellipsis))).toList(),
+                      onChanged: (v) async {
+                        if (v != null) await _tts.setEngine(v);
+                      },
+                      decoration: const InputDecoration(border: OutlineInputBorder()),
+                    ),
+                    const SizedBox(height: 6),
+                    Text('Motores reales detectados: ${_tts.engines.length}. Predeterminado: ${_tts.defaultEngine ?? 'Sistema'}', style: TextStyle(fontSize: 12, color: dark ? Colors.white70 : Colors.black54)),
+                  ])
+                else if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS)
+                  _card(dark, pal, [
+                    Text(AppStrings.t('tts_engine'), style: TextStyle(fontWeight: FontWeight.w800, color: pal.button)),
+                    const SizedBox(height: 4),
+                    Text(
+                      'AVSpeechSynthesizer (iOS)',
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: dark ? Colors.white : pal.text),
+                    ),
+                  ]),
                 _card(dark, pal, [
                   Text(AppStrings.t('voice_language'), style: TextStyle(fontWeight: FontWeight.w800, color: pal.button)),
                   const SizedBox(height: 8),

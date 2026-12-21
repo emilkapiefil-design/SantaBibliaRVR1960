@@ -74,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      NotificationService.instance.checkNativePendingVerse();
+      NotificationService.instance.refreshOnResume();
       final nowSlot = _currentDaySlot();
       if (nowSlot != _loadedDaySlot) {
         _loadedDaySlot = nowSlot;

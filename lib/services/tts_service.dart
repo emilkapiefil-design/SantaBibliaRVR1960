@@ -48,10 +48,28 @@ class TtsService extends ChangeNotifier {
   String? get currentBookFolder => _bookFolder;
   int get currentChapter => _chapter;
 
+  bool get _isAndroid => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  bool get _isIOS => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
   Future<void> init() async {
     if (_initialized) return;
     try {
       await _tts.awaitSpeakCompletion(false);
+      if (_isIOS) {
+        try {
+          await _tts.setSharedInstance(true);
+          await _tts.setIosAudioCategory(
+            IosTextToSpeechAudioCategory.playback,
+            [
+              IosTextToSpeechAudioCategoryOptions.allowBluetooth,
+              IosTextToSpeechAudioCategoryOptions.allowBluetoothA2DP,
+              IosTextToSpeechAudioCategoryOptions.mixWithOthers,
+              IosTextToSpeechAudioCategoryOptions.duckOthers,
+            ],
+            IosTextToSpeechAudioMode.voicePrompt,
+          );
+        } catch (_) {}
+      }
       await _refreshDeviceCapabilities();
       await _applySavedSettings();
 
@@ -105,15 +123,20 @@ class TtsService extends ChangeNotifier {
   }
 
   Future<void> _refreshDeviceCapabilities() async {
-    try {
-      final eng = await _tts.getEngines;
-      engines = (eng as List?) ?? [];
-    } catch (_) {
+    if (_isAndroid) {
+      try {
+        final eng = await _tts.getEngines;
+        engines = (eng as List?) ?? [];
+      } catch (_) {
+        engines = [];
+      }
+      try {
+        defaultEngine = await _tts.getDefaultEngine;
+      } catch (_) {}
+    } else {
       engines = [];
+      defaultEngine = _isIOS ? 'AVSpeechSynthesizer' : null;
     }
-    try {
-      defaultEngine = await _tts.getDefaultEngine;
-    } catch (_) {}
     try {
       final langs = await _tts.getLanguages;
       languages = (langs as List?) ?? [];
@@ -137,7 +160,7 @@ class TtsService extends ChangeNotifier {
 
   Future<void> _applySavedSettings() async {
     final s = AppState.instance;
-    if (s.ttsEngine != null && engines.contains(s.ttsEngine)) {
+    if (_isAndroid && s.ttsEngine != null && engines.contains(s.ttsEngine)) {
       try {
         await _tts.setEngine(s.ttsEngine!);
       } catch (_) {}
@@ -192,6 +215,7 @@ class TtsService extends ChangeNotifier {
   }
 
   Future<void> setEngine(String engine) async {
+    if (!_isAndroid) return;
     await _tts.setEngine(engine);
     await AppState.instance.setTtsEngine(engine);
     await _refreshDeviceCapabilities();

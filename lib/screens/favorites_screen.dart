@@ -209,7 +209,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                                 Icons.share_rounded,
                                 AppStrings.t('share'),
                                 dark ? pal.accent : pal.primary,
-                                () => Share.share('"${f.text}"\n— ${f.ref}'),
+                                () {
+                                  final box = context.findRenderObject() as RenderBox?;
+                                  final origin = box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+                                  Share.share('"${f.text}"\n— ${f.ref}', sharePositionOrigin: origin);
+                                },
                               ),
                               _actionBtn(
                                 Icons.delete_outline_rounded,

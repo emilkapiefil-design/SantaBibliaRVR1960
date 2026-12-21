@@ -230,11 +230,17 @@ class _ShareVerseScreenState extends State<ShareVerseScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.all(14)),
-                  onPressed: () => Share.share(payload),
-                  icon: const Icon(Icons.share_rounded),
-                  label: Text(AppStrings.t('share'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                Builder(
+                  builder: (btnCtx) => ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(backgroundColor: pal.accent, foregroundColor: pal.primary, padding: const EdgeInsets.all(14)),
+                    onPressed: () {
+                      final box = btnCtx.findRenderObject() as RenderBox?;
+                      final origin = box != null ? box.localToGlobal(Offset.zero) & box.size : null;
+                      Share.share(payload, sharePositionOrigin: origin);
+                    },
+                    icon: const Icon(Icons.share_rounded),
+                    label: Text(AppStrings.t('share'), style: const TextStyle(fontWeight: FontWeight.w800)),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
